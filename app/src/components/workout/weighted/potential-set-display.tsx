@@ -81,7 +81,7 @@ export function PotentialSetDisplay(props: PotentialSetDisplayProps) {
           }}
         >
           <View style={{ alignItems: 'center' }}>
-            <AppText variant="titleLarge" style={{ color: repsColors.text }}>
+            <AppText variant="titleLarge" style={{ color: repsColors.text, letterSpacing: 1.5 }}>
               <Text style={{ fontWeight: isFilled ? 'bold' : undefined }}>{repCountValue ?? '-'}</Text>
               <AppText variant="bodyLarge" style={{ color: repsColors.text, verticalAlign: 'top' }}>
                 /{formatRepsTarget(props.repsTarget)}
