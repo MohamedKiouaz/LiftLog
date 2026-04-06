@@ -332,6 +332,11 @@ interface ExerciseWithIndex {
   index: number;
 }
 
+function hasSameRelativeOrder(matched: readonly MatchedExercise[]): boolean {
+  const newIndicesInOldOrder = [...matched].sort((a, b) => a.oldIndex - b.oldIndex).map((item) => item.newIndex);
+  return newIndicesInOldOrder.every((newIndex, i) => i === 0 || newIndicesInOldOrder[i - 1]! < newIndex);
+}
+
 /**
  * Match exercises by name. For duplicate names, fall back to position matching.
  */
@@ -758,8 +763,8 @@ export function diffSessionBlueprints(original: SessionBlueprint, modified: Sess
     oldIndex: index,
   }));
 
-  // Reordered exercises (matched but at different indices)
-  const reorderedExercises: ExerciseReorderedChange[] = matched
+  // Insertions and removals shift indices without reordering anything.
+  const reorderedExercises: ExerciseReorderedChange[] = (hasSameRelativeOrder(matched) ? [] : matched)
     .filter(({ oldIndex, newIndex }) => oldIndex !== newIndex)
     .map(({ oldExercise, oldIndex, newIndex }) => ({
       id: generateChangeId(),

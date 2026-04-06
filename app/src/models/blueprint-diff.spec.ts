@@ -178,6 +178,44 @@ describe('diffSessionBlueprints', () => {
     });
   });
 
+  describe('exercise index shifts', () => {
+    it('should not treat a removal as a reorder of the remaining exercises', () => {
+      const original = new SessionBlueprint(
+        'Workout',
+        [createWeightedExercise('Squat'), createWeightedExercise('Bench Press'), createWeightedExercise('Deadlift')],
+        '',
+      );
+      const modified = new SessionBlueprint(
+        'Workout',
+        [createWeightedExercise('Squat'), createWeightedExercise('Deadlift')],
+        '',
+      );
+
+      const diff = diffSessionBlueprints(original, modified);
+
+      expect(diff.removedExercises.map((change) => change.exercise.name)).toEqual(['Bench Press']);
+      expect(diff.reorderedExercises).toHaveLength(0);
+    });
+
+    it('should not treat an insertion as a reorder of the existing exercises', () => {
+      const original = new SessionBlueprint(
+        'Workout',
+        [createWeightedExercise('Squat'), createWeightedExercise('Deadlift')],
+        '',
+      );
+      const modified = new SessionBlueprint(
+        'Workout',
+        [createWeightedExercise('Squat'), createWeightedExercise('Bench Press'), createWeightedExercise('Deadlift')],
+        '',
+      );
+
+      const diff = diffSessionBlueprints(original, modified);
+
+      expect(diff.addedExercises.map((change) => change.exercise.name)).toEqual(['Bench Press']);
+      expect(diff.reorderedExercises).toHaveLength(0);
+    });
+  });
+
   describe('exercise field changes', () => {
     it('should detect sets change', () => {
       const original = new SessionBlueprint('Workout', [createWeightedExercise('Squat', 3, 10)], '');
