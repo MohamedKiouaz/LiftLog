@@ -12,6 +12,7 @@ import PlayCircleIcon from '@expo/material-symbols/play_circle.xml';
 import EditIcon from '@expo/material-symbols/edit.xml';
 import { useFormatDate } from '@/hooks/useFormatDate';
 import PlanMenu, { usePlanNavigation } from '@/components/plans/plan-menu';
+import { PlannedMuscleMap } from '@/components/muscles/planned-muscle-map';
 import { Remote } from '@/components/foundation/remote';
 import SessionSummary from '@/components/session-summary/session-summary';
 import SessionSummaryTitle from '@/components/session-summary/session-summary-title';
@@ -249,7 +250,12 @@ function SessionCardContent({ session }: { session: Session }) {
   return (
     <SplitCardControl
       titleContent={<SessionSummaryTitle session={session} />}
-      mainContent={<SessionSummary session={session} isFilled={false} showWeight showSets />}
+      mainContent={
+        <>
+          <SessionSummary session={session} isFilled={false} showWeight showSets />
+          {!session.isStarted && <PlannedMuscleMap session={session.blueprint} />}
+        </>
+      }
     />
   );
 }
