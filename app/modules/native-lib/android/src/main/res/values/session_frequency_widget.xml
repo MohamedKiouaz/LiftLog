@@ -1,0 +1,10 @@
+<resources>
+  <color name="session_frequency_widget_primary">#046F03</color>
+  <color name="session_frequency_widget_surface">#FCFDF6</color>
+  <color name="session_frequency_widget_on_surface">#1A1C18</color>
+  <color name="session_frequency_widget_on_surface_variant">#5D6158</color>
+
+  <string name="session_frequency_widget_description">Average sessions per week</string>
+  <string name="session_frequency_widget_label">sessions / week</string>
+  <string name="session_frequency_widget_empty_total">0 sessions in 90 days</string>
+</resources>

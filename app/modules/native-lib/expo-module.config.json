@@ -4,6 +4,10 @@
     "modules": ["LiftLogHapticsModule", "ReactNativeFileSystemModule"]
   },
   "android": {
-    "modules": ["expo.modules.nativelib.LiftLogHapticsModule", "expo.modules.nativelib.LiftLogLocaleModule"]
+    "modules": [
+      "expo.modules.nativelib.LiftLogHapticsModule",
+      "expo.modules.nativelib.LiftLogLocaleModule",
+      "expo.modules.nativelib.LiftLogWidgetModule"
+    ]
   }
 }

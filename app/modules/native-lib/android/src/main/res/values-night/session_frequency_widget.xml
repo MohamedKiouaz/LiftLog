@@ -1,0 +1,5 @@
+<resources>
+  <color name="session_frequency_widget_surface">#1A1C18</color>
+  <color name="session_frequency_widget_on_surface">#E3E3DC</color>
+  <color name="session_frequency_widget_on_surface_variant">#C6C7BE</color>
+</resources>
