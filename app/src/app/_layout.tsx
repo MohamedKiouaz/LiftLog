@@ -16,6 +16,7 @@ import { requireOptionalNativeModule } from 'expo';
 import { useEffect } from 'react';
 import { useDeviceSyncInbox } from '@/hooks/useDeviceSyncInbox';
 import { useDeviceSyncUpdatePrompt } from '@/hooks/useDeviceSyncUpdatePrompt';
+import { useSessionFrequencyWidget } from '@/hooks/useSessionFrequencyWidget';
 import { useSystemLanguageSync } from '@/hooks/useSystemLanguageSync';
 import { useIsRailShown } from '@/hooks/useWindowLayout';
 import { featureFlags } from 'react-native-screens';
@@ -75,6 +76,7 @@ function Layout() {
   useSystemLanguageSync();
   useDeviceSyncInbox();
   useDeviceSyncUpdatePrompt();
+  useSessionFrequencyWidget();
   useEffect(() => {
     if (process.env.EXPO_PUBLIC_STORYBOOK_ENABLED === 'true') {
       router.push('/storybook');

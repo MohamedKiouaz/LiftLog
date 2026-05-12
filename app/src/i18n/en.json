@@ -965,5 +965,8 @@
   "whats_new.deloads.title": "Deload workouts",
   "whats_new.deloads.body": "Taking it easy today? Tap ⋯ during a workout and choose Deload. It won't count towards your progression, so next time you pick up where you left off.",
   "workout.deload.title": "Deload workout",
-  "workout.deload.body": "Next time, your weights will pick up from where you left off before the deload."
+  "workout.deload.body": "Next time, your weights will pick up from where you left off before the deload.",
+  "widget.session_frequency.label": "sessions / week",
+  "widget.session_frequency.total.one": "{count} session in 90 days",
+  "widget.session_frequency.total.other": "{count} sessions in 90 days"
 }
