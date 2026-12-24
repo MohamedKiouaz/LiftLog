@@ -22,6 +22,7 @@ interface WeightedExerciseProps {
   timeProvider: () => OffsetDateTime;
   updateExercise: (update: Updater<RecordedWeightedExercise>) => void;
   onEditExercise: (() => void) | undefined;
+  onReplaceExercise: (() => void) | undefined;
   onRemoveExercise: () => void;
   onMoveExerciseUp: (() => void) | undefined;
   onMoveExerciseDown: (() => void) | undefined;
@@ -48,6 +49,7 @@ export default function WeightedExercise(props: WeightedExerciseProps) {
       titleLeading={props.titleLeading}
       updateExercise={props.updateExercise}
       onEditExercise={props.onEditExercise}
+      onReplaceExercise={props.onReplaceExercise}
       onRemoveExercise={props.onRemoveExercise}
       onMoveExerciseUp={props.onMoveExerciseUp}
       onMoveExerciseDown={props.onMoveExerciseDown}

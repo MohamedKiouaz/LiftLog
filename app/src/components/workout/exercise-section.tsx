@@ -16,6 +16,7 @@ import { Updater } from '@/utils/types';
 import Analytics from '@expo/material-symbols/analytics.xml';
 import Edit from '@expo/material-symbols/edit.xml';
 import StickyNote from '@expo/material-symbols/sticky_note_2.xml';
+import SwapHoriz from '@expo/material-symbols/swap_horiz.xml';
 import History from '@expo/material-symbols/history.xml';
 import Delete from '@expo/material-symbols/delete.xml';
 import ArrowUpward from '@expo/material-symbols/arrow_upward.xml';
@@ -34,6 +35,7 @@ interface ExerciseSectionProps<T extends RecordedExercise> {
 
   updateExercise: (update: Updater<T>) => void;
   onEditExercise: (() => void) | undefined;
+  onReplaceExercise: (() => void) | undefined;
   onRemoveExercise: () => void;
   onMoveExerciseUp: (() => void) | undefined;
   onMoveExerciseDown: (() => void) | undefined;
@@ -94,6 +96,16 @@ export default function ExerciseSection<T extends RecordedExercise>(props: Exerc
                   icon: Edit,
                   systemImage: 'pencil',
                   onPress: props.onEditExercise,
+                } satisfies MenuItem,
+              ]
+            : []),
+          ...(props.onReplaceExercise
+            ? [
+                {
+                  label: t('generic.replace.button'),
+                  icon: SwapHoriz,
+                  systemImage: 'arrow.left.arrow.right',
+                  onPress: props.onReplaceExercise,
                 } satisfies MenuItem,
               ]
             : []),

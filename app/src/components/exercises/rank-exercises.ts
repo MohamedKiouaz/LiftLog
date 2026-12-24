@@ -9,6 +9,21 @@ interface RankOptions {
   /** Both keyed by normalized name. */
   usage?: Record<string, ExerciseUsage>;
   inSession?: Set<string>;
+  /** Keeps what could stand in for this exercise: the same main muscle, trained the same way. */
+  standInFor?: ExerciseDescriptor | undefined;
+}
+
+const mainMuscles = ({ muscles, secondaryMuscles = [] }: ExerciseDescriptor) =>
+  muscles.filter((x) => !secondaryMuscles.includes(x));
+const training = ({ category }: ExerciseDescriptor) =>
+  category === 'cardio' || category === 'stretching' ? category : 'strength';
+
+function canStandInFor(replaced: ExerciseDescriptor, exercise: ExerciseDescriptor): boolean {
+  return (
+    exercise.name !== replaced.name &&
+    training(exercise) === training(replaced) &&
+    mainMuscles(exercise).some((x) => mainMuscles(replaced).includes(x))
+  );
 }
 
 /**
@@ -17,7 +32,7 @@ interface RankOptions {
  */
 export function rankExercises(
   exercises: Record<string, ExerciseDescriptor>,
-  { searchText = '', muscles = [], usage = {}, inSession = new Set() }: RankOptions,
+  { searchText = '', muscles = [], usage = {}, inSession = new Set(), standInFor }: RankOptions,
 ): string[] {
   const query = searchText.trim();
   const listed = new Map<string, ExerciseDescriptor>();
@@ -37,14 +52,20 @@ export function rankExercises(
       if (match === null || (muscles.length && !exercise.muscles.some((x) => muscles.includes(x)))) {
         return [];
       }
+      if (standInFor && !canStandInFor(standInFor, exercise)) {
+        return [];
+      }
       const count = usage[key]?.count ?? 0;
       return {
         id,
         inSession: Number(inSession.has(key)),
         score: query ? match + Math.min(count, 10) * 0.15 : count,
         last: usage[key]?.lastCompletedAtMs ?? 0,
+        sameMechanic: Number(!!standInFor && exercise.mechanic === standInFor.mechanic),
       };
     })
-    .sort((a, b) => a.inSession - b.inSession || b.score - a.score || b.last - a.last)
+    .sort(
+      (a, b) => a.inSession - b.inSession || b.score - a.score || b.last - a.last || b.sameMechanic - a.sameMechanic,
+    )
     .map((x) => x.id);
 }

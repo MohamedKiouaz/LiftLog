@@ -25,6 +25,7 @@ import { useDispatch } from 'react-redux';
 interface ExerciseSearchProps {
   exerciseName?: string;
   sessionId?: string;
+  replaceIndex?: number | undefined;
   onSelect: (exercise: ExerciseDescriptor, usage: ExerciseUsage | undefined) => void;
 }
 
@@ -39,18 +40,13 @@ export function ExerciseSearchForRequest(props: { requestId: string; exerciseNam
   );
 }
 
-/** Adds the chosen exercise straight to a workout. */
-export function ExerciseSearchForSession({ sessionId }: { sessionId: string }) {
-  const addExercise = useAddExercise(sessionId);
-  return (
-    <ExerciseSearch
-      sessionId={sessionId}
-      onSelect={(exercise, usage) => addExercise(exercise, usage?.progressionKey)}
-    />
-  );
+/** Adds the chosen exercise straight to a workout, in place of the one at `replaceIndex` if given. */
+export function ExerciseSearchForSession(props: { sessionId: string; replaceIndex: number | undefined }) {
+  const addExercise = useAddExercise(props.sessionId, props.replaceIndex);
+  return <ExerciseSearch {...props} onSelect={(exercise, usage) => addExercise(exercise, usage?.progressionKey)} />;
 }
 
-function ExerciseSearch({ exerciseName = '', sessionId = '', onSelect }: ExerciseSearchProps) {
+function ExerciseSearch({ exerciseName = '', sessionId = '', replaceIndex, onSelect }: ExerciseSearchProps) {
   const { t } = useTranslate();
   const dispatch = useDispatch();
   const { dismiss } = useRouter();
@@ -69,6 +65,11 @@ function ExerciseSearch({ exerciseName = '', sessionId = '', onSelect }: Exercis
     ...Object.fromEntries(performedOnly.map(([, { name }]) => [name, newExerciseDescriptor(name)])),
   };
   const inSession = new Set(session?.recordedExercises.map((x) => normalizeExerciseName(x.blueprint.name)));
+  const replacedName =
+    replaceIndex === undefined ? undefined : session?.recordedExercises[replaceIndex]?.blueprint.name;
+  const replaced =
+    replacedName &&
+    Object.values(exercises).find((x) => normalizeExerciseName(x.name) === normalizeExerciseName(replacedName));
   const searchedName = normalizeExerciseName(searchText);
   const canCreate = !!searchText && !savedNames.has(searchedName) && !usage[searchedName];
 
@@ -97,7 +98,13 @@ function ExerciseSearch({ exerciseName = '', sessionId = '', onSelect }: Exercis
     select(exercise);
   };
 
-  const exerciseIds = rankExercises(exercises, { searchText, muscles, usage, inSession });
+  const exerciseIds = rankExercises(exercises, {
+    searchText,
+    muscles,
+    usage,
+    inSession,
+    standInFor: searchText ? undefined : replaced || undefined,
+  });
   const createButton = canCreate ? (
     <View style={{ paddingTop: spacing[2] }}>
       <NativeButton
@@ -113,7 +120,13 @@ function ExerciseSearch({ exerciseName = '', sessionId = '', onSelect }: Exercis
 
   return (
     <>
-      <Stack.Screen options={{ title: t(sessionId ? 'exercise.add.title' : 'generic.search.button') }} />
+      <Stack.Screen
+        options={{
+          title: replacedName
+            ? t('exercise.replace.title', { exercise: replacedName })
+            : t(sessionId ? 'exercise.add.title' : 'generic.search.button'),
+        }}
+      />
       <PageList
         narrow
         rows="segmented"

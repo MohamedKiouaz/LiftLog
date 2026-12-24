@@ -70,6 +70,9 @@ export const SessionExercise = memo(function SessionExercise(props: SessionExerc
   const onEditExercise = editableSessionId
     ? () => push(getSessionExerciseEditorHref(editableSessionId, index))
     : undefined;
+  const onReplaceExercise = editableSessionId
+    ? () => push({ pathname: '/exercise-search', params: { sessionId: editableSessionId, replaceIndex: index } })
+    : undefined;
   const onRemoveExercise = () => {
     const removedExercise = props.exercise;
     updateSession((s) => s.withRemovedExercise(index));
@@ -109,6 +112,7 @@ export const SessionExercise = memo(function SessionExercise(props: SessionExerc
           })
         }
         onEditExercise={onEditExercise}
+        onReplaceExercise={onReplaceExercise}
         onRemoveExercise={onRemoveExercise}
         onMoveExerciseUp={onMoveExerciseUp}
         onMoveExerciseDown={onMoveExerciseDown}
@@ -131,6 +135,7 @@ export const SessionExercise = memo(function SessionExercise(props: SessionExerc
         }
         toStartNext={props.toStartNext}
         onEditExercise={onEditExercise}
+        onReplaceExercise={onReplaceExercise}
         onRemoveExercise={onRemoveExercise}
         onMoveExerciseUp={onMoveExerciseUp}
         onMoveExerciseDown={onMoveExerciseDown}

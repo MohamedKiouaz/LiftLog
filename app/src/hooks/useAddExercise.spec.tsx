@@ -43,6 +43,16 @@ describe('useAddExercise', () => {
 
   const add = (...args: Parameters<ReturnType<typeof useAddExercise>>) =>
     renderHook(() => useAddExercise('id')).result.current(...args);
+  const replace = (index: number, name: string) =>
+    renderHook(() => useAddExercise('id', index)).result.current(newExerciseDescriptor(name), undefined);
+  const names = () => session.recordedExercises.map((x) => x.blueprint.name);
+  const lastWeights = () =>
+    (session.recordedExercises.at(-1) as RecordedWeightedExercise).potentialSets.map((x) => x.weight.value.toNumber());
+  const squatAt80 = () => {
+    const key = squat.progressionKey();
+    readLatestExercises.mockReturnValue({ [key]: makeRecordedExercise(squat, [10, 8], new Weight(80, 'kilograms')) });
+    return key;
+  };
 
   it('sets a performed exercise up as it was last time, outside any superset', () => {
     const key = squat.progressionKey();
@@ -67,13 +77,33 @@ describe('useAddExercise', () => {
 
   it('lightens what is added during a deload', () => {
     session = session.with({ deload: true });
-    const key = squat.progressionKey();
-    readLatestExercises.mockReturnValue({ [key]: makeRecordedExercise(squat, [10, 8], new Weight(80, 'kilograms')) });
 
-    add(newExerciseDescriptor('Squat'), key);
+    add(newExerciseDescriptor('Squat'), squatAt80());
 
-    const added = session.recordedExercises[1] as RecordedWeightedExercise;
-    expect(added.potentialSets.map((x) => x.weight.value.toNumber())).toEqual([40, 40]);
+    expect(lastWeights()).toEqual([40, 40]);
+  });
+
+  it('takes the place of an untouched exercise, in its superset, and undoes that', () => {
+    session = makeSession([squat, makeWeightedBlueprint({ name: 'Bench' })]);
+
+    replace(0, 'Lunge');
+    expect(names()).toEqual(['Lunge', 'Bench']);
+    expect(session.blueprint.exercises.map((x) => x.name)).toEqual(['Lunge', 'Bench']);
+    expect((session.recordedExercises[0] as RecordedWeightedExercise).blueprint.supersetWithNext).toBe(true);
+
+    undo();
+    expect(names()).toEqual(['Squat', 'Bench']);
+  });
+
+  it('keeps the logged sets of the exercise it replaces', () => {
+    session = makeSession([squat, makeWeightedBlueprint({ name: 'Bench' })]);
+    session = session.withExercise(0, makeRecordedExercise(squat, [10]));
+
+    replace(0, 'Lunge');
+    expect(names()).toEqual(['Squat', 'Lunge', 'Bench']);
+
+    undo();
+    expect(names()).toEqual(['Squat', 'Bench']);
   });
 
   it('undoes the addition, unless a set was logged since', () => {

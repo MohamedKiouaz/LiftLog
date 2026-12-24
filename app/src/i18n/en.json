@@ -196,6 +196,8 @@
   "exercise.added_to_workout.message": "{exercise} added",
   "exercise.create.button": "Create \"{exercise}\"",
   "exercise.new_default_name.label": "New exercise",
+  "exercise.replace.title": "Replace {exercise}",
+  "exercise.replaced.message": "{exercise} replaced with {replacement}",
   "exercise.search.in_workout.label": "Already in this workout",
   "exercise.search.never_done.label": "Never done",
   "exercise.search.usage.label": "{count}× · last {date}",

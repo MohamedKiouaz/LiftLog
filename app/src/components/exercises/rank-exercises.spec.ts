@@ -1,5 +1,5 @@
 import { rankExercises } from '@/components/exercises/rank-exercises';
-import { newExerciseDescriptor } from '@liftlog/models/exercise-models';
+import { ExerciseDescriptor, newExerciseDescriptor } from '@liftlog/models/exercise-models';
 import { ProgressionKey } from '@liftlog/models/blueprint-models';
 import { describe, expect, it } from 'vitest';
 
@@ -43,6 +43,24 @@ describe('rankExercises', () => {
     const twice = { copy: newExerciseDescriptor('Squats'), ...exercises };
 
     expect(rankExercises(twice, { searchText: 'squat' })).toEqual(['Squat']);
+  });
+
+  it('offers stand-ins that train the same main muscle, the same way', () => {
+    const exercise = (name: string, muscles: string[], other: Partial<ExerciseDescriptor> = {}) => ({
+      ...newExerciseDescriptor(name, muscles),
+      ...other,
+    });
+    const butterfly = exercise('Butterfly', ['chest'], { mechanic: 'isolation' });
+    const descriptors = [
+      butterfly,
+      exercise('Bench Press', ['chest', 'triceps'], { mechanic: 'compound', secondaryMuscles: ['triceps'] }),
+      exercise('Cable Crossover', ['chest', 'shoulders'], { mechanic: 'isolation', secondaryMuscles: ['shoulders'] }),
+      exercise('Dips', ['triceps', 'chest'], { secondaryMuscles: ['chest'] }),
+      exercise('Chest Stretch', ['chest'], { category: 'stretching' }),
+    ];
+    const byName = Object.fromEntries(descriptors.map((x) => [x.name, x]));
+
+    expect(rankExercises(byName, { standInFor: butterfly })).toEqual(['Cable Crossover', 'Bench Press']);
   });
 
   it('keeps only the chosen muscles', () => {

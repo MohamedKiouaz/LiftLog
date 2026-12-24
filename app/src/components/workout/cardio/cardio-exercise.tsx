@@ -38,6 +38,7 @@ interface CardioExerciseProps {
   updateSet: (setIndex: number, update: Updater<RecordedCardioExerciseSet>) => void;
   onStartTimer: (setIndex: number) => void;
   onEditExercise: (() => void) | undefined;
+  onReplaceExercise: (() => void) | undefined;
   onRemoveExercise: () => void;
   onMoveExerciseUp: (() => void) | undefined;
   onMoveExerciseDown: (() => void) | undefined;
@@ -57,6 +58,7 @@ export function CardioExercise(props: CardioExerciseProps) {
       titleLeading={props.titleLeading}
       updateExercise={updateExercise}
       onEditExercise={props.onEditExercise}
+      onReplaceExercise={props.onReplaceExercise}
       onRemoveExercise={props.onRemoveExercise}
       onMoveExerciseUp={props.onMoveExerciseUp}
       onMoveExerciseDown={props.onMoveExerciseDown}
