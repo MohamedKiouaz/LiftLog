@@ -1,5 +1,7 @@
 import { FormPage } from '@/components/layout/form-page';
 import ExerciseMuscleSelector from '@/components/exercises/exercise-muscle-selector';
+import { WordSuggestions } from '@/components/exercises/word-suggestions';
+import { spacing } from '@/hooks/useAppTheme';
 import { useOnDismiss } from '@/hooks/useOnDismiss';
 import { ExerciseDescriptor } from '@liftlog/models/exercise-models';
 import { useAppSelector, useAppSelectorWithArg } from '@/store';
@@ -7,6 +9,7 @@ import { selectExerciseById, setFilteredExerciseIds, updateExercise } from '@/st
 import { useTranslate } from '@tolgee/react';
 import { Href, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { View } from 'react-native';
 import { SegmentedGroup } from '@/components/foundation/segmented-list';
 import { SegmentedListTextInput } from '@/components/foundation/segmented-list-text-input';
 import { useDispatch } from 'react-redux';
@@ -33,6 +36,7 @@ export function ExerciseDescriptorEditor(props: { exerciseId: string; isNew?: bo
   };
   const exercise = saved ?? (props.isNew ? emptyExercise : undefined);
   const [draft, setDraft] = useState<ExerciseDescriptor>();
+  const [isNaming, setIsNaming] = useState(false);
   const shown = draft ?? exercise;
 
   const update = (changes: Partial<ExerciseDescriptor>) => {
@@ -58,17 +62,34 @@ export function ExerciseDescriptorEditor(props: { exerciseId: string; isNew?: bo
   }, [hasExercise, dismiss]);
 
   return (
-    <FormPage title={props.isNew ? t('exercise.add.title') : t('exercise.edit.title')} avoidKeyboard>
+    <FormPage
+      title={props.isNew ? t('exercise.add.title') : t('exercise.edit.title')}
+      avoidKeyboard
+      keyboardShouldPersistTaps="handled"
+    >
       {shown && (
         <>
           <SegmentedGroup>
-            <SegmentedListTextInput
-              label={t('exercise.name.label')}
-              value={shown.name}
-              onChangeText={(name) => update({ name })}
-              selectTextOnFocus={props.isNew}
-              testID="exercise-name-input"
-            />
+            <View>
+              <SegmentedListTextInput
+                label={t('exercise.name.label')}
+                value={shown.name}
+                onChangeText={(name) => update({ name })}
+                selectTextOnFocus={props.isNew}
+                onFocus={() => setIsNaming(true)}
+                onBlur={() => setIsNaming(false)}
+                autoCapitalize="words"
+                autoCorrect={false}
+                testID="exercise-name-input"
+              />
+              {isNaming && (
+                <WordSuggestions
+                  text={shown.name}
+                  onChangeText={(name) => update({ name })}
+                  style={{ marginHorizontal: spacing[4], marginBottom: spacing[3] }}
+                />
+              )}
+            </View>
             <SegmentedListTextInput
               label={t('generic.instructions.label')}
               value={shown.instructions}

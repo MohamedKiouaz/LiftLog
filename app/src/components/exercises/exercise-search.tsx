@@ -143,6 +143,7 @@ function ExerciseSearch({ exerciseName = '', sessionId = '', replaceIndex, onSel
         header={
           <ExerciseSearchAndFilters
             autoFocus
+            suggestsWords
             searchText={typedText ?? exerciseName}
             setSearchText={setTypedText}
             muscleFilters={muscles}

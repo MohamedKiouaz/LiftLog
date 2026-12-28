@@ -2,6 +2,7 @@ import { AccordionItem } from '@/components/foundation/accordion-item';
 import { Card, CardContent } from '@/components/foundation/card';
 import { AppText } from '@/components/foundation/app-text';
 import ExerciseMuscleSelector from '@/components/exercises/exercise-muscle-selector';
+import { WordSuggestions } from '@/components/exercises/word-suggestions';
 import { spacing } from '@/hooks/useAppTheme';
 import { useTranslate } from '@tolgee/react';
 import { translateExerciseMeta } from '@/utils/exercise-meta';
@@ -19,7 +20,9 @@ export default function ExerciseSearchAndFilters({
   muscleFilters,
   setMuscleFilters,
   autoFocus,
+  suggestsWords,
 }: {
+  suggestsWords?: boolean;
   autoFocus?: boolean;
   searchText: string;
   setSearchText: (text: string) => void;
@@ -45,6 +48,7 @@ export default function ExerciseSearchAndFilters({
         autoCorrect={false}
         testID="exercise-search-input"
       />
+      {suggestsWords && <WordSuggestions text={searchText} onChangeText={setSearchText} />}
 
       <Card>
         <View

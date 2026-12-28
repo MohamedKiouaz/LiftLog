@@ -4,7 +4,7 @@ import { DocumentationRow } from '@/components/foundation/documentation-row';
 import LimitedHtml from '@/components/foundation/limited-html';
 import { Stack } from 'expo-router';
 import { ReactNode, Ref } from 'react';
-import type { ScrollViewInstance } from 'react-native';
+import type { ScrollViewInstance, ScrollViewProps } from 'react-native';
 
 /** A page of settings or editors, which are too narrow to use the whole width of a tablet. */
 export function FormPage(props: {
@@ -17,6 +17,7 @@ export function FormPage(props: {
   scrollRef?: Ref<ScrollViewInstance>;
   centered?: boolean;
   avoidKeyboard?: boolean;
+  keyboardShouldPersistTaps?: ScrollViewProps['keyboardShouldPersistTaps'];
   children?: ReactNode;
 }) {
   return (
@@ -26,6 +27,7 @@ export function FormPage(props: {
       floatingChildren={props.actions}
       centered={props.centered}
       avoidKeyboard={props.avoidKeyboard}
+      keyboardShouldPersistTaps={props.keyboardShouldPersistTaps}
     >
       {props.title ? <Stack.Screen options={{ title: props.title }} /> : undefined}
       {props.caption ? (

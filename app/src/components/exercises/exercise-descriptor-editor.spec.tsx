@@ -22,6 +22,7 @@ vi.mock('@/components/layout/form-page', () => ({
   FormPage: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 vi.mock('@/components/exercises/exercise-muscle-selector', () => ({ default: () => null }));
+vi.mock('@/components/exercises/word-suggestions', () => ({ WordSuggestions: () => null }));
 vi.mock('@/components/foundation/segmented-list', () => ({
   SegmentedGroup: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
