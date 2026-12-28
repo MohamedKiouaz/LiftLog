@@ -6,7 +6,7 @@ import { useAppTheme } from '@/hooks/useAppTheme';
 import { useState } from 'react';
 import { verticalBarChartProps } from '@/components/stats/line-graph-props';
 import { useFormatDate } from '@/hooks/useFormatDate';
-import { AppText } from '@/components/foundation/app-text';
+import { ChartTopLabel } from '@/components/stats/chart-top-label';
 
 export function StatisticBarChart<T>({
   statistics: { statistics, maxValue, minValue },
@@ -24,9 +24,7 @@ export function StatisticBarChart<T>({
     return {
       value: axis.toNumber(stat.value),
       barWidth: charWidth * (topLabelText.length + 3),
-      topLabelComponent: () => (
-        <AppText style={{ width: 200, textAlign: 'center', pointerEvents: 'none' }}>{topLabelText}</AppText>
-      ),
+      topLabelComponent: () => <ChartTopLabel text={topLabelText} />,
 
       label: formatDate(stat.dateTime.toLocalDate(), {
         day: 'numeric',
@@ -41,7 +39,6 @@ export function StatisticBarChart<T>({
         {...verticalBarChartProps(colors, width)}
         negativeStepValue={min < 0 ? -0.2 * min : undefined!}
         overflowTop={30}
-        frontColor={colors.primary + 'CC'}
         data={points}
         noOfSections={4}
         height={100}

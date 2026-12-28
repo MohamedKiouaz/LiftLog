@@ -5,7 +5,7 @@ import { useTranslate } from '@tolgee/react';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { BarChart, barDataItem } from 'react-native-gifted-charts';
-import { AppText } from '@/components/foundation/app-text';
+import { ChartTopLabel } from '@/components/stats/chart-top-label';
 
 export function RepsBarChart({ statistics: { breakdown } }: { statistics: RepsBreakdownStatistics }) {
   const { t } = useTranslate();
@@ -18,9 +18,7 @@ export function RepsBarChart({ statistics: { breakdown } }: { statistics: RepsBr
         value: numberOfSets,
         label: numberOfReps,
         barWidth: charWidth * topLabelText.length,
-        topLabelComponent: () => (
-          <AppText style={{ width: 200, textAlign: 'center', pointerEvents: 'none' }}>{topLabelText}</AppText>
-        ),
+        topLabelComponent: () => <ChartTopLabel text={topLabelText} />,
       } satisfies barDataItem;
     })
     .sort((a, b) => b.value - a.value);
@@ -30,7 +28,6 @@ export function RepsBarChart({ statistics: { breakdown } }: { statistics: RepsBr
     <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       <BarChart
         {...verticalBarChartProps(colors, width)}
-        frontColor={colors.primary + 'CC'}
         showFractionalValues={false}
         scrollToEnd={false}
         noOfSections={4}
