@@ -13,6 +13,7 @@ import { ExerciseDescriptor, newExerciseDescriptor } from '@liftlog/models/exerc
 import { useAppSelector, useAppSelectorWithArg } from '@/store';
 import { setExerciseSearchResult } from '@/store/app';
 import { selectExercises, selectSession, updateExercise } from '@/store/stored-sessions';
+import { translateExerciseMeta } from '@/utils/exercise-meta';
 import { uuid } from '@liftlog/models/utils/uuid';
 import { Instant, LocalDate } from '@js-joda/core';
 import { useTranslate } from '@tolgee/react';
@@ -73,7 +74,7 @@ function ExerciseSearch({ exerciseName = '', sessionId = '', replaceIndex, onSel
   const searchedName = normalizeExerciseName(searchText);
   const canCreate = !!searchText && !savedNames.has(searchedName) && !usage[searchedName];
 
-  const describe = (key: string) => {
+  const describeUse = (key: string) => {
     const performed = usage[key];
     if (inSession.has(key)) {
       return t('exercise.search.in_workout.label');
@@ -86,6 +87,12 @@ function ExerciseSearch({ exerciseName = '', sessionId = '', replaceIndex, onSel
       count: performed.count,
       date: formatDate(date, { day: 'numeric', month: 'short', year: 'numeric' }),
     });
+  };
+
+  const describe = (exercise: ExerciseDescriptor) => {
+    const muscleNames = exercise.muscles.map((m) => translateExerciseMeta(t, 'muscle', m)).join(', ');
+    const use = describeUse(normalizeExerciseName(exercise.name));
+    return muscleNames ? `${use} · ${muscleNames}` : use;
   };
 
   const select = (exercise: ExerciseDescriptor) => {
@@ -149,7 +156,8 @@ function ExerciseSearch({ exerciseName = '', sessionId = '', replaceIndex, onSel
           return (
             <ListItem
               title={exercise.name}
-              description={describe(normalizeExerciseName(exercise.name))}
+              description={describe(exercise)}
+              descriptionNumberOfLines={1}
               onPress={() => select(exercise)}
               testID="exercise-search-result"
             />
