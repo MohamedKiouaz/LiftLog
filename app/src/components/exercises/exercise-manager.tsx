@@ -99,24 +99,7 @@ export default function ExerciseManager() {
   });
 
   const addExercise = () => {
-    const newId = uuid();
-    dispatch(
-      updateExercise({
-        id: newId,
-        exercise: {
-          name: t('exercise.new_default_name.label'),
-          category: '',
-          equipment: null,
-          force: null,
-          instructions: '',
-          level: 'beginner',
-          mechanic: null,
-          muscles: [],
-        },
-      }),
-    );
-    setFilteredExerciseIds([newId, ...filteredExerciseIds]);
-    push(getExerciseDescriptorEditorHref(newId, { isNew: true }));
+    push(getExerciseDescriptorEditorHref(uuid(), { isNew: true }));
   };
 
   const deleteExercise = (id: string) => {

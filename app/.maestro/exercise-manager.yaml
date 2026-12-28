@@ -9,10 +9,19 @@ appId: com.limajuice.liftlog
 - tapOn: 'Settings'
 - tapOn: 'Manage exercises'
 
-# Adding an exercise opens its editor, backing out lists it
+# Adding an exercise opens its editor, backing out untouched saves nothing
 - tapOn: 'Add exercise'
 - assertVisible:
     id: 'exercise-name-input'
+- back
+- assertNotVisible: 'New exercise'
+
+# An edited new exercise is listed
+- tapOn: 'Add exercise'
+- tapOn:
+    id: 'exercise-instructions-input'
+- inputText: 'Draft instructions'
+- hideKeyboard
 - back
 - assertVisible: 'New exercise'
 

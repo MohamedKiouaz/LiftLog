@@ -2,8 +2,8 @@ import { FormPage } from '@/components/layout/form-page';
 import ExerciseMuscleSelector from '@/components/exercises/exercise-muscle-selector';
 import { useOnDismiss } from '@/hooks/useOnDismiss';
 import { ExerciseDescriptor } from '@liftlog/models/exercise-models';
-import { useAppSelectorWithArg } from '@/store';
-import { selectExerciseById, updateExercise } from '@/store/stored-sessions';
+import { useAppSelector, useAppSelectorWithArg } from '@/store';
+import { selectExerciseById, setFilteredExerciseIds, updateExercise } from '@/store/stored-sessions';
 import { useTranslate } from '@tolgee/react';
 import { Href, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -19,7 +19,19 @@ export function ExerciseDescriptorEditor(props: { exerciseId: string; isNew?: bo
   const { t } = useTranslate();
   const dispatch = useDispatch();
   const { dismiss } = useRouter();
-  const exercise = useAppSelectorWithArg(selectExerciseById, props.exerciseId);
+  const saved = useAppSelectorWithArg(selectExerciseById, props.exerciseId);
+  const filteredExerciseIds = useAppSelector((s) => s.storedSessions.filteredExerciseIds);
+  const emptyExercise: ExerciseDescriptor = {
+    name: t('exercise.new_default_name.label'),
+    category: '',
+    equipment: null,
+    force: null,
+    instructions: '',
+    level: 'beginner',
+    mechanic: null,
+    muscles: [],
+  };
+  const exercise = saved ?? (props.isNew ? emptyExercise : undefined);
   const [draft, setDraft] = useState<ExerciseDescriptor>();
   const shown = draft ?? exercise;
 
@@ -32,6 +44,9 @@ export function ExerciseDescriptorEditor(props: { exerciseId: string; isNew?: bo
   useOnDismiss(() => {
     if (draft && exercise) {
       dispatch(updateExercise({ id: props.exerciseId, exercise: draft }));
+      if (!saved) {
+        dispatch(setFilteredExerciseIds([props.exerciseId, ...filteredExerciseIds]));
+      }
     }
   });
 
