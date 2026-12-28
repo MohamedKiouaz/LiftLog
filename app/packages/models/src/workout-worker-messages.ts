@@ -8,7 +8,8 @@ export type WorkoutMessagePayload =
   | WorkoutUpdatedEvent
   | WorkoutEndedEvent
   | WorkoutAutoFinishDueEvent
-  | FinishWorkoutCommand;
+  | FinishWorkoutCommand
+  | CompleteSetCommand;
 
 export type WorkoutMessage = {
   translations: Translations;
@@ -34,6 +35,10 @@ export interface WorkoutUpdatedEvent {
 
 export interface CurrentExerciseDetails {
   exercise: RecordedExerciseJSON;
+  /**
+   * @asType integer
+   */
+  exerciseIndex: number;
   /**
    * @asType integer
    */
@@ -71,6 +76,18 @@ export interface FinishWorkoutCommand {
   type: 'FinishWorkoutCommand';
 }
 
+export interface CompleteSetCommand {
+  type: 'CompleteSetCommand';
+  /**
+   * @asType integer
+   */
+  exerciseIndex: number;
+  /**
+   * @asType integer
+   */
+  setIndex: number;
+}
+
 export interface Translations {
   workoutPersistentNotificationRestBreakMessage: string;
   workoutPersistentNotificationStartSoonMessage: string;
@@ -89,6 +106,9 @@ export interface Translations {
 
   // The text displayed on the action button to finish the workout
   workoutPersistentNotificationFinishWorkoutAction: string;
+
+  // The text displayed on the action button to complete the next set at its target reps
+  workoutPersistentNotificationCompleteSetAction: string;
 }
 
 export interface AppConfiguration {

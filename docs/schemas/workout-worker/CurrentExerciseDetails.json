@@ -5,12 +5,16 @@
     "exercise": {
       "$ref": "./RecordedExercise.json"
     },
+    "exerciseIndex": {
+      "type": "integer"
+    },
     "setIndex": {
       "type": "integer"
     }
   },
   "required": [
     "exercise",
+    "exerciseIndex",
     "setIndex"
   ]
 }

@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import androidx.core.net.toUri
+import com.limajuice.liftlog.CompleteSetCommand
 import com.limajuice.liftlog.WorkoutMessage
 import expo.modules.workoutworker.utils.Json
 
@@ -15,6 +16,24 @@ object WorkoutConstants {
     // Fired when the user swipes away the promoted Live Update; re-promoting after this would make
     // Android revoke our promotion permission, so we downgrade to a plain ongoing notification.
     const val ACTION_LIVE_UPDATE_DISMISSED = "expo.modules.workoutworker.LIVE_UPDATE_DISMISSED"
+
+    // Fired from the notification's complete set button.
+    const val ACTION_COMPLETE_SET = "expo.modules.workoutworker.COMPLETE_SET"
+    const val EXTRA_EXERCISE_INDEX = "exerciseIndex"
+    const val EXTRA_SET_INDEX = "setIndex"
+
+    fun Context.getCompleteSetPendingIntent(command: CompleteSetCommand): PendingIntent {
+        val intent = Intent(ACTION_COMPLETE_SET)
+            .setPackage(packageName)
+            .putExtra(EXTRA_EXERCISE_INDEX, command.exerciseIndex)
+            .putExtra(EXTRA_SET_INDEX, command.setIndex)
+        return PendingIntent.getBroadcast(
+            this,
+            0,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
 
     fun Context.getLiveUpdateDeleteIntent(): PendingIntent {
         val intent = Intent(ACTION_LIVE_UPDATE_DISMISSED).setPackage(packageName)

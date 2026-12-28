@@ -31,6 +31,9 @@
     },
     "workoutPersistentNotificationFinishWorkoutAction": {
       "type": "string"
+    },
+    "workoutPersistentNotificationCompleteSetAction": {
+      "type": "string"
     }
   },
   "required": [
@@ -43,6 +46,7 @@
     "workoutPersistentNotificationCardioTargetReachedMessage",
     "workoutPersistentNotificationFinishedMessage",
     "workoutPersistentNotificationInProgressMessage",
-    "workoutPersistentNotificationFinishWorkoutAction"
+    "workoutPersistentNotificationFinishWorkoutAction",
+    "workoutPersistentNotificationCompleteSetAction"
   ]
 }

@@ -1,7 +1,18 @@
-import { AppConfiguration, Translations, WorkoutMessage } from '@liftlog/models/workout-worker-messages';
+import {
+  AppConfiguration,
+  CompleteSetCommand,
+  Translations,
+  WorkoutMessage,
+} from '@liftlog/models/workout-worker-messages';
 import WorkoutWorkerModule from '~/modules/workout-worker/src/WorkoutWorkerModule';
 import { RootState } from '@/store';
-import { autoFinishWorkout, selectActiveSessionId, sessionFinished } from '@/store/stored-sessions';
+import {
+  autoFinishWorkout,
+  selectActiveSessionId,
+  sessionFinished,
+  updateStoredSession,
+} from '@/store/stored-sessions';
+import { OffsetDateTime } from '@js-joda/core';
 import { Dispatch } from '@reduxjs/toolkit';
 import { TolgeeInstance, TranslationKey } from '@tolgee/react';
 import { AppState } from 'react-native';
@@ -21,6 +32,7 @@ export class WorkoutWorker {
     });
 
     this.on('FinishWorkoutCommand', () => this.handleFinishWorkout());
+    this.on<CompleteSetCommand>('CompleteSetCommand', (command) => this.handleCompleteSet(command));
     this.on('WorkoutAutoFinishDueEvent', () => this.handleWorkoutAutoFinishDue());
   }
 
@@ -47,6 +59,16 @@ export class WorkoutWorker {
     }
   }
 
+  private handleCompleteSet({ exerciseIndex, setIndex }: CompleteSetCommand) {
+    const sessionId = selectActiveSessionId(this.getState());
+    if (sessionId) {
+      const now = OffsetDateTime.now();
+      this.dispatch(
+        updateStoredSession({ sessionId, update: (s) => s.withSetCompleted(exerciseIndex, setIndex, now) }),
+      );
+    }
+  }
+
   private handleWorkoutAutoFinishDue() {
     if (AppState.currentState !== 'active') {
       this.dispatch(autoFinishWorkout());
@@ -65,6 +87,9 @@ export class WorkoutWorker {
     return {
       workoutPersistentNotificationFinishWorkoutAction: this.tolgee.t(
         'workout_persistent_notification.finish_workout.action' satisfies TranslationKey,
+      ),
+      workoutPersistentNotificationCompleteSetAction: this.tolgee.t(
+        'workout_persistent_notification.complete_set.action' satisfies TranslationKey,
       ),
       workoutPersistentNotificationInProgressMessage: this.tolgee.t(
         'workout_persistent_notification.in_progress.message' satisfies TranslationKey,

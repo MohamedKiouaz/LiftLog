@@ -397,6 +397,31 @@ describe('Session.withCycledExerciseReps', () => {
 
 // ─── withAddedExercise ────────────────────────────────────────────────────────
 
+describe('Session.withSetCompleted', () => {
+  const blueprint = makeWeightedBlueprint();
+  const time = tick();
+
+  it('completes the set at its target reps and starts the rest', () => {
+    const session = makeSession([blueprint]).withSetCompleted(0, 1, time);
+    const sets = (session.recordedExercises[0] as RecordedWeightedExercise).potentialSets;
+    expect(sets[1]?.set?.repsCompleted).toBe(blueprint.repsTargetForSet(1).max);
+    expect(sets[0]?.set).toBeUndefined();
+    expect(session.restTimer?.startedAt).toEqual(time);
+  });
+
+  it('ignores a second press for the same set', () => {
+    const session = makeSession([blueprint]).withSetCompleted(0, 0, time);
+    expect(session.withSetCompleted(0, 0, time.plusSeconds(1))).toBe(session);
+  });
+
+  it('ignores cardio and sets that no longer exist', () => {
+    const session = makeSession([blueprint, makeCardioBlueprint()]);
+    expect(session.withSetCompleted(1, 0, time)).toBe(session);
+    expect(session.withSetCompleted(0, 99, time)).toBe(session);
+    expect(session.withSetCompleted(5, 0, time)).toBe(session);
+  });
+});
+
 describe('Session.withAddedExercise', () => {
   it('appends the exercise to both recordedExercises and blueprint', () => {
     const session = makeSession([makeWeightedBlueprint({ name: 'Squat' })]);

@@ -4,6 +4,7 @@ import com.limajuice.liftlog.AllSetsScope
 import com.limajuice.liftlog.CardioExerciseBlueprint
 import com.limajuice.liftlog.CardioTarget
 import com.limajuice.liftlog.DistanceCardioTarget
+import com.limajuice.liftlog.CompleteSetCommand
 import com.limajuice.liftlog.FinishWorkoutCommand
 import com.limajuice.liftlog.LowestSetsScope
 import com.limajuice.liftlog.SetScope
@@ -54,6 +55,7 @@ object Json {
                 .withSubtype(WorkoutEndedEvent::class.java, "WorkoutEndedEvent")
                 .withSubtype(WorkoutAutoFinishDueEvent::class.java, "WorkoutAutoFinishDueEvent")
                 .withSubtype(FinishWorkoutCommand::class.java, "FinishWorkoutCommand")
+                .withSubtype(CompleteSetCommand::class.java, "CompleteSetCommand")
         )
         .add(
             PolymorphicJsonAdapterFactory.of(RecordedExercise::class.java, "type")

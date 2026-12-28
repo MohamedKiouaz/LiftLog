@@ -40,10 +40,12 @@ export function getCardioTimerInfo(session: Session): CardioTimerInfo | undefine
 }
 
 export function getCurrentExerciseDetails(session: Session): CurrentExerciseDetails | undefined {
-  return session.nextExercise
+  const { nextExercise } = session;
+  return nextExercise
     ? {
-        exercise: session.nextExercise.toJSON(),
-        setIndex: session.nextExercise.currentSetIndex,
+        exercise: nextExercise.toJSON(),
+        exerciseIndex: session.recordedExercises.indexOf(nextExercise),
+        setIndex: nextExercise.currentSetIndex,
       }
     : undefined;
 }

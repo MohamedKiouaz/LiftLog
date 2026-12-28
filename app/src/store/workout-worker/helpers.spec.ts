@@ -191,6 +191,16 @@ describe('getCurrentExerciseDetails', () => {
     expect(details.setIndex).toBe(0);
     expect(details.exercise).toBeDefined();
   });
+
+  it('points at the next exercise once the one before it is complete', () => {
+    const blueprint = makeWeightedBlueprint();
+    const done = makeRecordedExercise(
+      blueprint,
+      blueprint.plannedSets.map(() => 10),
+    );
+    const session = makeSession([blueprint, makeWeightedBlueprint({ name: 'Row' })]).withExercise(0, done);
+    expect(getCurrentExerciseDetails(session)).toMatchObject({ exerciseIndex: 1, setIndex: 0 });
+  });
 });
 
 describe('getTimerInfo', () => {

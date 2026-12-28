@@ -8,9 +8,11 @@ import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE
 import androidx.core.app.NotificationManagerCompat
+import com.limajuice.liftlog.CompleteSetCommand
 import expo.modules.workoutworker.R
 import expo.modules.workoutworker.WorkoutConstants.getLaunchAppAtWorkoutPagePendingIntent
 import expo.modules.workoutworker.WorkoutConstants.getLiveUpdateDeleteIntent
+import expo.modules.workoutworker.WorkoutConstants.getCompleteSetPendingIntent
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
@@ -103,6 +105,11 @@ class WorkoutNotificationManager(private val context: Context) {
             .setOnlyAlertOnce(true)
             .setRequestPromotedOngoing(promote && canPromote())
     }
+
+    fun createCompleteSetAction(label: String, command: CompleteSetCommand): NotificationCompat.Action =
+        NotificationCompat.Action.Builder(
+            R.drawable.check_24px, label, context.getCompleteSetPendingIntent(command)
+        ).setShowsUserInterface(false).build()
 
     // A promoted progress bar for the active timer. `partialThreshold` splits the bar into a min-rest
     // and max-rest segment with a point at the boundary; an indeterminate bar is used when the end is

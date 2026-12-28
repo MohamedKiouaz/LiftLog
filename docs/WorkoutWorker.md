@@ -65,6 +65,7 @@ The service is responsible only for execution concerns (notifications, timers, s
 **Commands** represent instructions for actions to perform:
 
 - `FinishWorkoutCommand`
+- `CompleteSetCommand`, from the notification button: completes the next weighted set at its target reps
 
 Messages are **bidirectional**:
 

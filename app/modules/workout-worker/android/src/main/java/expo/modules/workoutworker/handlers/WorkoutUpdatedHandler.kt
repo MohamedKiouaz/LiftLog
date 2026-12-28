@@ -4,10 +4,13 @@ package expo.modules.workoutworker.handlers
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.util.Log
+import androidx.core.app.NotificationCompat
+import com.limajuice.liftlog.CompleteSetCommand
 import com.limajuice.liftlog.DistanceCardioTarget
 import com.limajuice.liftlog.RecordedCardioExercise
 import com.limajuice.liftlog.RecordedCardioExerciseSet
 import com.limajuice.liftlog.RecordedWeightedExercise
+import com.limajuice.liftlog.RepsTarget
 import com.limajuice.liftlog.TimeCardioTarget
 import com.limajuice.liftlog.Translations
 import com.limajuice.liftlog.Weight
@@ -44,13 +47,19 @@ class WorkoutUpdatedHandler(
     ) {
         try {
             val workoutUpdatedEvent = event.payload as WorkoutUpdatedEvent
+            val completeSetAction = createCompleteSetAction(event.translations, workoutUpdatedEvent)
 
             when {
-                workoutUpdatedEvent.restTimerInfo != null -> showRestTimerNotification(event.translations, workoutUpdatedEvent)
+                workoutUpdatedEvent.restTimerInfo != null -> showRestTimerNotification(
+                    event.translations,
+                    workoutUpdatedEvent,
+                    completeSetAction
+                )
                 workoutUpdatedEvent.cardioTimerInfo != null -> showCardioTimerNotification(event.translations, workoutUpdatedEvent)
                 workoutUpdatedEvent.currentExerciseDetails != null -> showCurrentExerciseNotification(
                     event.translations,
-                    workoutUpdatedEvent
+                    workoutUpdatedEvent,
+                    completeSetAction
                 )
 
                 else -> showFinishedNotification(event.translations, workoutUpdatedEvent)
@@ -77,7 +86,30 @@ class WorkoutUpdatedHandler(
         notificationManager.notifyPersistent(notifBuilder.build())
     }
 
-    private fun showCurrentExerciseNotification(translations: Translations, event: WorkoutUpdatedEvent) {
+    private fun createCompleteSetAction(
+        translations: Translations,
+        event: WorkoutUpdatedEvent,
+    ): NotificationCompat.Action? {
+        val details = event.currentExerciseDetails ?: return null
+        val exercise = details.exercise as? RecordedWeightedExercise ?: return null
+        val reps = targetRepsFor(exercise, details.setIndex.toInt()) ?: return null
+        val command = CompleteSetCommand(
+            exerciseIndex = details.exerciseIndex,
+            setIndex = details.setIndex,
+            type = "CompleteSetCommand",
+        )
+        return notificationManager.createCompleteSetAction(
+            translations.workoutPersistentNotificationCompleteSetAction
+                .replace("\$REPS$", "${reps.max}"),
+            command,
+        )
+    }
+
+    private fun showCurrentExerciseNotification(
+        translations: Translations,
+        event: WorkoutUpdatedEvent,
+        completeSetAction: NotificationCompat.Action?,
+    ) {
         // We should not be in a timer anymore
         timer.stop()
 
@@ -90,6 +122,7 @@ class WorkoutUpdatedHandler(
             .apply { if (exerciseMessage.isNotEmpty()) setContentTitle(exerciseMessage) }
             .apply { if (criticalText.isNotEmpty()) setShortCriticalText(criticalText) }
             .setContentText(translations.workoutPersistentNotificationStartNowMessage)
+            .addAction(completeSetAction)
         notificationManager.notifyPersistent(notifBuilder.build())
     }
 
@@ -97,6 +130,7 @@ class WorkoutUpdatedHandler(
     private fun showRestTimerNotification(
         translations: Translations,
         workoutUpdatedEvent: WorkoutUpdatedEvent,
+        completeSetAction: NotificationCompat.Action?,
     ) {
 
         val restTimerInfo = workoutUpdatedEvent.restTimerInfo ?:return
@@ -163,6 +197,7 @@ class WorkoutUpdatedHandler(
                     .setSmallIcon(window.icon)
                     .setContentText(message)
                     .setShortCriticalText(criticalText)
+                    .addAction(completeSetAction)
                     .setSubText(
                         "${formatDuration(progress.toDuration(SECONDS))}/${
                             formatDuration(progressMax.toDuration(SECONDS))
@@ -321,10 +356,14 @@ class WorkoutUpdatedHandler(
 
     // Mirrors RecordedWeightedExercise.repsTargetForSet on the JS side: the session's own target wins,
     // falling back to the blueprint (and its last target when the index runs past the planned list).
-    private fun targetFor(exercise: RecordedWeightedExercise, setIndex: Int): String {
+    private fun targetRepsFor(exercise: RecordedWeightedExercise, setIndex: Int): RepsTarget? {
         val plannedSets = exercise.blueprint.plannedSets
-        val target = (exercise.potentialSets.getOrNull(setIndex)?.target
-            ?: plannedSets.getOrNull(setIndex) ?: plannedSets.lastOrNull())?.reps ?: return ""
+        return (exercise.potentialSets.getOrNull(setIndex)?.target
+            ?: plannedSets.getOrNull(setIndex) ?: plannedSets.lastOrNull())?.reps
+    }
+
+    private fun targetFor(exercise: RecordedWeightedExercise, setIndex: Int): String {
+        val target = targetRepsFor(exercise, setIndex) ?: return ""
         return formatRepsTarget(target.min, target.max)
     }
 

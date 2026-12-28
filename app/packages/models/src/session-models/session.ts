@@ -333,6 +333,18 @@ export class Session {
     });
   }
 
+  /** Completes a set at its target reps and starts the rest. A set that is already completed is left alone. */
+  withSetCompleted(exerciseIndex: number, setIndex: number, time: OffsetDateTime): Session {
+    const exercise = this.recordedExercises[exerciseIndex];
+    const isPending =
+      exercise instanceof RecordedWeightedExercise &&
+      exercise.potentialSets[setIndex] &&
+      !exercise.potentialSets[setIndex].set;
+    return isPending
+      ? this.withExercise(exerciseIndex, exercise.withCycledRepCount(setIndex, time)).withRestTimerAt(time)
+      : this;
+  }
+
   withExercise(exerciseIndex: number, exercise: RecordedExercise): Session {
     return this.with({
       recordedExercises: this.recordedExercises.with(exerciseIndex, exercise),

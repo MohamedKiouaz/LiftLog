@@ -14,6 +14,7 @@ import type {
   WorkoutUpdatedEvent,
   WorkoutEndedEvent,
   FinishWorkoutCommand,
+  CompleteSetCommand,
   WorkoutAutoFinishDueEvent,
   Translations,
   AppConfiguration,
@@ -58,6 +59,7 @@ const TRANSLATIONS: Translations = {
   workoutPersistentNotificationCardioTargetReachedMessage: 'Target reached',
   workoutPersistentNotificationFinishedMessage: 'Finished',
   workoutPersistentNotificationInProgressMessage: 'Workout in progress',
+  workoutPersistentNotificationCompleteSetAction: '$REPS$ reps',
   workoutPersistentNotificationFinishWorkoutAction: 'Finish',
 };
 
@@ -154,6 +156,13 @@ describe('WorkoutMessage JSON schema validation', () => {
     });
   });
 
+  describe('CompleteSetCommand', () => {
+    it('validates a CompleteSetCommand payload', () => {
+      const payload: CompleteSetCommand = { type: 'CompleteSetCommand', exerciseIndex: 1, setIndex: 2 };
+      expect(validate('CompleteSetCommand', payload)).toBe(true);
+    });
+  });
+
   describe('WorkoutAutoFinishDueEvent', () => {
     it('validates a WorkoutAutoFinishDueEvent payload', () => {
       const payload: WorkoutAutoFinishDueEvent = { type: 'WorkoutAutoFinishDueEvent' };
@@ -205,6 +214,7 @@ describe('WorkoutMessage JSON schema validation', () => {
         cardioTimerInfo: undefined,
         currentExerciseDetails: {
           exercise: exercise.toJSON(),
+          exerciseIndex: 0,
           setIndex: 0,
         },
         totalWeightLifted: new Weight(0, 'kilograms').toJSON(),
@@ -224,6 +234,7 @@ describe('WorkoutMessage JSON schema validation', () => {
         cardioTimerInfo: undefined,
         currentExerciseDetails: {
           exercise: exercise.toJSON(),
+          exerciseIndex: 0,
           setIndex: 0,
         },
         totalWeightLifted: new Weight(0, 'kilograms').toJSON(),
@@ -269,6 +280,7 @@ describe('WorkoutMessage JSON schema validation', () => {
         },
         currentExerciseDetails: {
           exercise: exercise.toJSON(),
+          exerciseIndex: 0,
           setIndex: 0,
         },
         totalWeightLifted: new Weight(0, 'kilograms').toJSON(),
@@ -288,6 +300,7 @@ describe('WorkoutMessage JSON schema validation', () => {
         cardioTimerInfo: undefined,
         currentExerciseDetails: {
           exercise: exercise.toJSON(),
+          exerciseIndex: 0,
           setIndex: exercise.currentSetIndex,
         },
         totalWeightLifted: exercise.totalWeightLifted.toJSON(),
