@@ -128,8 +128,11 @@ function ListUpcomingWorkouts({
         <TitledSection title={t('workout.upcoming.title')} trailing={plan.name}>
           <CardGrid
             items={upcoming}
-            renderItemContent={(session) => {
-              return <SessionCardContent session={session} />;
+            renderItemContent={(session, index) => {
+              const isNext = index === 0 && !currentSession;
+              return (
+                <SessionCardContent session={session} byline={isNext ? t('workout.upcoming.next.label') : undefined} />
+              );
             }}
             renderItemActions={(session) => {
               const sessionPlanIndex = plan.sessions.findIndex((x) => x.equals(session.blueprint));
@@ -245,10 +248,10 @@ function NoUpcomingWorkouts() {
   );
 }
 
-function SessionCardContent({ session }: { session: Session }) {
+function SessionCardContent({ session, byline }: { session: Session; byline?: string | undefined }) {
   return (
     <SplitCardControl
-      titleContent={<SessionSummaryTitle session={session} />}
+      titleContent={<SessionSummaryTitle session={session} byline={byline} />}
       mainContent={<SessionSummary session={session} isFilled={false} showWeight showSets />}
     />
   );

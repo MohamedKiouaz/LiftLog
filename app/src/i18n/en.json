@@ -766,6 +766,7 @@
   "workout.superset_next_exercise.button": "Superset next exercise",
   "workout.total_time.label": "Total workout time",
   "workout.total_weight_lifted.label": "Total weight lifted this workout",
+  "workout.upcoming.next.label": "Next",
   "workout.upcoming.title": "Upcoming workouts",
   "workout.update_existing.confirm.body": "Would you like to update the existing workout named <em>{name}</em>, or add a new workout?",
   "workout.workout.label": "Workout",
