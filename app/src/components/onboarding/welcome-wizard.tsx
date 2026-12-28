@@ -2,6 +2,7 @@ import CalendarMonthIcon from '@expo/material-symbols/calendar_month.xml';
 import DescriptionIcon from '@expo/material-symbols/description.xml';
 import DevicesIcon from '@expo/material-symbols/devices.xml';
 import ForumIcon from '@expo/material-symbols/forum.xml';
+import HistoryIcon from '@expo/material-symbols/history.xml';
 import LinkIcon from '@expo/material-symbols/link.xml';
 import OpenInBrowserIcon from '@expo/material-symbols/open_in_browser.xml';
 import NotificationsIcon from '@expo/material-symbols/notifications.xml';
@@ -20,7 +21,11 @@ import { spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { useNotificationsSettingText } from '@/hooks/useNotificationsSettingText';
 import { LanguageLink } from '@/components/settings/language-link';
 import { useAppSelector } from '@/store';
+import { showSnackbar } from '@/store/app';
+import { useActionEffect } from '@/hooks/useActionEffect';
+import { useConfirmFeedImport } from '@/hooks/useConfirmFeedImport';
 import {
+  importData,
   setColorSchemeSeed,
   setFirstDayOfWeek,
   setLastSeenWhatsNewId,
@@ -90,6 +95,10 @@ export function WelcomeWizard() {
   const [currentPage, setCurrentPage] = useState(0);
   const canExportHealth = useCanExportHealth();
   const { notificationService } = useServices();
+  const [restoreMessage, setRestoreMessage] = useState<string>();
+  useConfirmFeedImport();
+  // The root snackbar is hidden behind this modal on iOS
+  useActionEffect(showSnackbar, (action) => setRestoreMessage(action.payload.text));
 
   const totalPages = 3;
 
@@ -128,6 +137,15 @@ export function WelcomeWizard() {
 
   const renderCrashReportsPage = () => (
     <WizardPage title={t('onboarding.welcome.title')} subtitle={t('onboarding.welcome.subtitle')}>
+      <SegmentedGroup>
+        <SegmentListFormElement
+          label={t('onboarding.restore_backup.button')}
+          supportingText={restoreMessage ?? t('onboarding.restore_backup.subtitle')}
+          icon={HistoryIcon}
+          systemImage="clock.arrow.circlepath"
+          onPress={() => dispatch(importData())}
+        />
+      </SegmentedGroup>
       <AppText variant="titleMedium">{t('onboarding.open_source.title')}</AppText>
       <AppText variant="bodyMedium" style={styles.sectionDescription}>
         {t('onboarding.open_source.body')}

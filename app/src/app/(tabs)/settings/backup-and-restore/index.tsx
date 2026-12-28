@@ -6,10 +6,9 @@ import HistoryIcon from '@expo/material-symbols/history.xml';
 import { FormPage } from '@/components/layout/form-page';
 import { SegmentedGroup, SegmentListFormElement } from '@/components/foundation/segmented-list';
 import { SegmentedListLink } from '@/components/foundation/segmented-list-link';
-import { useActionEffect } from '@/hooks/useActionEffect';
 import { useConfirm } from '@/hooks/useConfirm';
-import { restoreFeedBackup } from '@/store/feed';
-import { beginFeedImport, exportData, importData } from '@/store/settings';
+import { useConfirmFeedImport } from '@/hooks/useConfirmFeedImport';
+import { exportData, importData } from '@/store/settings';
 import { setStatsIsDirty } from '@/store/stats';
 
 import { useTranslate } from '@tolgee/react';
@@ -22,15 +21,7 @@ export default function BackupAndRestorePage() {
   const dispatch = useDispatch();
   const { push } = useRouter();
   const confirm = useConfirm();
-  useActionEffect(beginFeedImport, (action) =>
-    confirm({
-      title: t('feed.import_data.confirm.title'),
-      message: t('feed.import_data.confirm.body'),
-      okText: t('generic.import.button'),
-      cancelText: t('feed.dont_import.button'),
-      onOk: () => dispatch(restoreFeedBackup({ ...action.payload, fromUserAction: true })),
-    }),
-  );
+  useConfirmFeedImport();
   const backUp = () =>
     confirm({
       title: t('feed.backup_account.title'),

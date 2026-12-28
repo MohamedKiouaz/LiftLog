@@ -437,6 +437,8 @@
   "onboarding.privacy_policy.button": "View privacy policy",
   "onboarding.start_setup_wizard.button": "Start setup wizard",
   "onboarding.welcome.subtitle": "Let's get a few things set up",
+  "onboarding.restore_backup.button": "Restore from a backup",
+  "onboarding.restore_backup.subtitle": "Already used LiftLog? Bring back your workouts and plans",
   "onboarding.welcome.title": "Welcome to LiftLog!",
   "permissions.disable_notifications.button": "Disable notifications",
   "permissions.exact_notification.button": "Request exact notification permission",
