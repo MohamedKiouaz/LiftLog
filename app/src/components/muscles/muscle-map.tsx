@@ -1,9 +1,11 @@
+import { muscleColor } from '@/components/muscles/muscle-colors';
 import {
   muscleMapBack,
-  muscleMapFace,
+  muscleMapBackOrigin,
   muscleMapFigureHeight,
   muscleMapFigureWidth,
   muscleMapFront,
+  muscleMapFrontOrigin,
   MuscleMapRegion,
 } from '@/components/muscles/muscle-map-paths';
 import { useAppTheme } from '@/hooks/useAppTheme';
@@ -11,56 +13,76 @@ import { toKeySegment } from '@/utils/exercise-meta';
 import { StyleProp, View, ViewStyle } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
 
-const figureGap = 10;
+const figureGap = 40;
 const width = muscleMapFigureWidth * 2 + figureGap;
+const unselectedOpacity = 0.4;
+const selectedStrokeWidth = 6;
+/** An invisible outline widens the press area, so that a press in the gap between two muscles still lands. */
+const pressableStrokeWidth = 24;
 
-export function MuscleMap(props: { intensities: Partial<Record<string, number>>; style?: StyleProp<ViewStyle> }) {
-  const { colors } = useAppTheme();
+interface MuscleMapProps {
+  intensities: Partial<Record<string, number>>;
+  selectedMuscle?: string | undefined;
+  /** Receives the muscle's key segment, such as `lower_back`. */
+  onPressMuscle?: (muscleKey: string) => void;
+  style?: StyleProp<ViewStyle>;
+}
+
+export function MuscleMap(props: MuscleMapProps) {
   const intensities = new Map(
-    Object.entries(props.intensities).map(([muscle, intensity]) => [
-      toKeySegment(muscle),
-      Math.min(Math.max(intensity ?? 0, 0), 1),
-    ]),
+    Object.entries(props.intensities).map(([muscle, intensity]) => [toKeySegment(muscle), intensity ?? 0]),
   );
+  const figureProps = {
+    intensities,
+    selectedKey: props.selectedMuscle === undefined ? undefined : toKeySegment(props.selectedMuscle),
+    onPressMuscle: props.onPressMuscle,
+  };
 
   return (
     <View style={[{ width: '100%', aspectRatio: width / muscleMapFigureHeight }, props.style]}>
       <Svg viewBox={`0 0 ${width} ${muscleMapFigureHeight}`} width="100%" height="100%">
-        <Figure regions={muscleMapFront} intensities={intensities} />
-        {muscleMapFace.map((d) => (
-          <Path key={d} d={d} fill={colors.surfaceContainerHighest} />
-        ))}
-        <G transform={`translate(${muscleMapFigureWidth + figureGap}, 0)`}>
-          <Figure regions={muscleMapBack} intensities={intensities} />
+        <G transform={`translate(${-muscleMapFrontOrigin.x}, ${-muscleMapFrontOrigin.y})`}>
+          <Figure regions={muscleMapFront} {...figureProps} />
+        </G>
+        <G
+          transform={`translate(${muscleMapFigureWidth + figureGap - muscleMapBackOrigin.x}, ${-muscleMapBackOrigin.y})`}
+        >
+          <Figure regions={muscleMapBack} {...figureProps} />
         </G>
       </Svg>
     </View>
   );
 }
 
-function Figure({ regions, intensities }: { regions: MuscleMapRegion[]; intensities: Map<string, number> }) {
-  return (
-    <>
-      {regions.map((region, index) => (
-        <G key={index}>
-          <Region region={region} intensity={region.muscle ? (intensities.get(region.muscle) ?? 0) : 0} />
-          {region.mirror && (
-            <G transform={`translate(${muscleMapFigureWidth}, 0) scale(-1, 1)`}>
-              <Region region={region} intensity={region.muscle ? (intensities.get(region.muscle) ?? 0) : 0} />
-            </G>
-          )}
-        </G>
-      ))}
-    </>
-  );
-}
-
-function Region({ region, intensity }: { region: MuscleMapRegion; intensity: number }) {
+function Figure(props: {
+  regions: MuscleMapRegion[];
+  intensities: Map<string, number>;
+  selectedKey: string | undefined;
+  onPressMuscle: ((muscleKey: string) => void) | undefined;
+}) {
   const { colors } = useAppTheme();
-  return (
-    <>
-      <Path d={region.d} fill={region.tone === 'muscle' ? colors.surfaceContainerHighest : colors.outlineVariant} />
-      {intensity > 0 && <Path d={region.d} fill={colors.primary} fillOpacity={intensity} />}
-    </>
-  );
+  return props.regions.map(({ muscle, tone, paths }, index) => {
+    const selected = muscle !== null && muscle === props.selectedKey;
+    const dimmed = props.selectedKey !== undefined && tone === 'muscle' && !selected;
+    const untrainedColor = tone === 'muscle' ? colors.surfaceContainerHighest : colors.outlineVariant;
+    const color = muscle ? muscleColor(props.intensities.get(muscle) ?? 0, colors) : undefined;
+    const { onPressMuscle } = props;
+    return (
+      <G
+        key={index}
+        opacity={dimmed ? unselectedOpacity : 1}
+        {...(muscle && onPressMuscle && { onPress: () => onPressMuscle(muscle) })}
+      >
+        {paths.map((d) => (
+          <Path
+            key={d}
+            d={d}
+            fill={color ?? untrainedColor}
+            {...(muscle && onPressMuscle && { stroke: 'transparent', strokeWidth: pressableStrokeWidth })}
+            {...(selected && { stroke: colors.onSurface, strokeWidth: selectedStrokeWidth })}
+          />
+        ))}
+      </G>
+    );
+  });
 }

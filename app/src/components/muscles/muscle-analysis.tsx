@@ -4,13 +4,14 @@ import EmptyInfo from '@/components/foundation/empty-info';
 import { SegmentedList } from '@/components/foundation/segmented-list';
 import { SegmentedListLink } from '@/components/foundation/segmented-list-link';
 import { MuscleMap } from '@/components/muscles/muscle-map';
-import { MuscleVolumeList } from '@/components/muscles/muscle-volume-list';
+import { MuscleLevelList } from '@/components/muscles/muscle-level-list';
 import { getExerciseDescriptorEditorHref } from '@/components/exercises/exercise-descriptor-editor';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { useAppSelector, useAppSelectorWithArg } from '@/store';
 import { selectProgram } from '@/store/program';
 import { selectExercises, selectMuscles, updateExercise } from '@/store/stored-sessions';
 import { analyseMuscleVolume, plannedExerciseSets, UnmatchedExercise } from '@/utils/muscle-volume';
+import { toKeySegment } from '@/utils/exercise-meta';
 import { uuid } from '@liftlog/models/utils/uuid';
 import { useTranslate } from '@tolgee/react';
 import { Href, useRouter } from 'expo-router';
@@ -33,12 +34,32 @@ export function MuscleAnalysis(props: { programId: string }) {
   const exercises = useAppSelector(selectExercises);
   const allMuscles = useAppSelector(selectMuscles);
   const [sessionIndex, setSessionIndex] = useState<number>();
+  const [selection, setSelection] = useState<{ muscle: string; fromMap: boolean }>();
 
   const sessions =
     sessionIndex === undefined ? program.sessions : program.sessions.slice(sessionIndex, sessionIndex + 1);
   const planned = plannedExerciseSets(sessions);
   const analysis = analyseMuscleVolume(planned, indexDescriptorsByName(exercises), allMuscles);
   const topSets = analysis.muscles[0]?.sets ?? 0;
+  const intensities = Object.fromEntries(analysis.muscles.map((m) => [m.muscle, topSets ? m.sets / topSets : 0]));
+
+  // The row for a muscle pressed on the map may be far down the list, so it moves up next to the map.
+  const listedMuscles = selection?.fromMap
+    ? [
+        ...analysis.muscles.filter((m) => m.muscle === selection.muscle),
+        ...analysis.muscles.filter((m) => m.muscle !== selection.muscle),
+      ]
+    : analysis.muscles;
+
+  const toggleMuscle = (muscle: string, fromMap: boolean) =>
+    setSelection(selection?.muscle === muscle ? undefined : { muscle, fromMap });
+
+  const pressMuscleOnMap = (muscleKey: string) => {
+    const pressed = analysis.muscles.find((m) => toKeySegment(m.muscle) === muscleKey);
+    if (pressed) {
+      toggleMuscle(pressed.muscle, true);
+    }
+  };
 
   const editExercise = (exercise: UnmatchedExercise) => {
     if (exercise.exerciseId) {
@@ -86,13 +107,20 @@ export function MuscleAnalysis(props: { programId: string }) {
       {planned.length ? (
         <>
           <MuscleMap
-            intensities={Object.fromEntries(analysis.muscles.map((m) => [m.muscle, topSets ? m.sets / topSets : 0]))}
-            style={{ maxWidth: 320, alignSelf: 'center' }}
+            intensities={intensities}
+            selectedMuscle={selection?.muscle}
+            onPressMuscle={pressMuscleOnMap}
+            style={{ width: 360, maxWidth: '100%', alignSelf: 'center' }}
           />
           <AppText variant="labelMedium" style={{ alignSelf: 'flex-end', color: colors.onSurfaceVariant }}>
             {t('plan.muscle_analysis.sets_per_cycle.label')}
           </AppText>
-          <MuscleVolumeList muscles={analysis.muscles} />
+          <MuscleLevelList
+            muscles={listedMuscles}
+            intensities={intensities}
+            selectedMuscle={selection?.muscle}
+            onPressMuscle={(muscle) => toggleMuscle(muscle, false)}
+          />
           {analysis.unmatchedExercises.length > 0 && (
             <View style={{ gap: spacing[2] }}>
               <AppText variant="titleSmall">{t('plan.muscle_analysis.unmatched.title')}</AppText>
