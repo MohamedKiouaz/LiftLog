@@ -11,6 +11,7 @@ import { Remote } from '@/components/foundation/remote';
 import { TwoPane } from '@/components/layout/two-pane';
 import { ExerciseStatistics } from '@/components/stats/exercise-statistics';
 import { ExerciseListSummary } from '@/components/stats/exercise-list-summary';
+import { MuscleSummaryCard } from '@/components/stats/muscle-summary-card';
 import SingleValueStatisticCard from '@/components/stats/single-value-statistic-card';
 import { TimePeriodSelector } from '@/components/stats/time-period-selector';
 import { TileGrid } from '@/components/foundation/tile-grid';
@@ -97,6 +98,7 @@ function LoadedStats({
   return (
     <>
       <OverallStatsGrid stats={stats} />
+      <MuscleSummaryCard exercises={stats.exerciseSets} />
       <ExerciseListSummary stats={stats} selectedExerciseName={selectedExerciseName} />
     </>
   );

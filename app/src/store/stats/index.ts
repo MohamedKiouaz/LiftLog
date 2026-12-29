@@ -4,6 +4,7 @@ import { Weight } from '@liftlog/models/weight';
 import { LocalDateRange } from '@liftlog/models/time-models';
 import { RemoteData } from '@liftlog/models/remote';
 import { normalizeExerciseName } from '@liftlog/models/blueprint-models';
+import { ExerciseSets } from '@/utils/muscle-volume';
 import { StatAxis } from '@/store/stats/quantity';
 
 export type { StatAxis };
@@ -85,6 +86,7 @@ export interface GranularStatisticView {
   weightedExerciseStats: WeightedExerciseStatistics[];
   sessionStats: OptionalStatisticOverTime<Weight>[];
   bodyweightStats: WeightedStatisticOverTime;
+  exerciseSets: ExerciseSets[];
 }
 
 const today = LocalDate.now();

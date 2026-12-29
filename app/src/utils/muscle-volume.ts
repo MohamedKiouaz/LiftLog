@@ -47,6 +47,16 @@ export function completedExerciseSets(session: Session): ExerciseSets[] {
   );
 }
 
+export function mergeExerciseSets(exercises: ExerciseSets[]): ExerciseSets[] {
+  const merged = new Map<string, ExerciseSets>();
+  for (const { name, sets } of exercises) {
+    const key = getExerciseNameKey(name);
+    const existing = merged.get(key);
+    merged.set(key, { name: existing?.name ?? name, sets: (existing?.sets ?? 0) + sets });
+  }
+  return [...merged.values()];
+}
+
 function contributionVolume(contribution: MuscleContribution) {
   return contribution.sets * (contribution.secondary ? secondaryMuscleWeight : 1);
 }
@@ -87,4 +97,10 @@ export function analyseMuscleVolume(
     .sort((a, b) => b.sets - a.sets || a.muscle.localeCompare(b.muscle));
 
   return { muscles, unmatchedExercises: [...unmatched.values()] };
+}
+
+/** How much each muscle is trained, from 0 to 1 for the most trained one. */
+export function muscleIntensities({ muscles }: MuscleVolumeAnalysis): Record<string, number> {
+  const topSets = muscles[0]?.sets ?? 0;
+  return Object.fromEntries(muscles.map((m) => [m.muscle, topSets ? m.sets / topSets : 0]));
 }

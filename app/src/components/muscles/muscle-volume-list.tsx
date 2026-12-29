@@ -86,7 +86,7 @@ function MuscleVolumeRow(props: {
   );
 }
 
-export function ContributionRow({ contribution }: { contribution: MuscleContribution }) {
+function ContributionRow({ contribution }: { contribution: MuscleContribution }) {
   const { t } = useTranslate();
   const { colors } = useAppTheme();
   return (

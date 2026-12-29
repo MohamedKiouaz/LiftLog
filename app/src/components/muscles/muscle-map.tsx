@@ -79,7 +79,7 @@ function Figure(props: {
             d={d}
             fill={color ?? untrainedColor}
             {...(muscle && onPressMuscle && { stroke: 'transparent', strokeWidth: pressableStrokeWidth })}
-            {...(selected && { stroke: colors.onSurface, strokeWidth: selectedStrokeWidth })}
+            {...(selected && { stroke: colors.onSurface, strokeWidth: selectedStrokeWidth, strokeLinejoin: 'round' })}
           />
         ))}
       </G>

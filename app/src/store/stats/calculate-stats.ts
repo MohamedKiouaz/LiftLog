@@ -17,6 +17,7 @@ import {
   WeightedExerciseStatistics,
   WeightedStatisticOverTime,
 } from '@/store/stats';
+import { completedExerciseSets, mergeExerciseSets } from '@/utils/muscle-volume';
 import { loadOps, QuantityOps, repsOps, StatAxis } from '@/store/stats/quantity';
 import { Duration, OffsetDateTime, ZoneId } from '@js-joda/core';
 import BigNumber from 'bignumber.js';
@@ -49,6 +50,7 @@ export function calculateStats(
       weightedExerciseStats: [],
       heaviestLift: undefined,
       sessionStats: [],
+      exerciseSets: [],
     };
 
   // Only sessions with at least one exercise
@@ -300,6 +302,7 @@ export function calculateStats(
     weightedExerciseStats: exerciseStats,
     sessionStats,
     bodyweightStats,
+    exerciseSets: mergeExerciseSets(sessionsWithExercises.flatMap(completedExerciseSets)),
   };
 }
 

@@ -116,6 +116,20 @@ describe('calculateStats', () => {
       expect(result.setsPerWeek).toBeCloseTo(3, 5); // 6 sets / 2 weeks
     });
 
+    it('adds up the completed sets of each exercise across sessions', () => {
+      const range = makeRange(LocalDate.of(2024, 1, 1), LocalDate.of(2024, 1, 14));
+      const sessions = [
+        makeSession(LocalDate.of(2024, 1, 3), 'Squat', 100),
+        makeSession(LocalDate.of(2024, 1, 5), 'Bench', 80, 8, 2),
+        makeSession(LocalDate.of(2024, 1, 10), 'squat', 105),
+      ];
+
+      expect(calculateStats(sessions, 'kilograms', range).exerciseSets).toEqual([
+        { name: 'Squat', sets: 6 },
+        { name: 'Bench', sets: 2 },
+      ]);
+    });
+
     it('does not count sessions with no exercises toward workoutsPerWeek', () => {
       const from = LocalDate.of(2024, 1, 1);
       const to = LocalDate.of(2024, 1, 7);
