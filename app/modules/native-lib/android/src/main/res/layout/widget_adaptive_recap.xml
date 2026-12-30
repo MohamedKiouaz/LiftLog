@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ViewFlipper xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/widget_adaptive_flipper"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:autoStart="true"
+  android:background="@drawable/widget_background"
+  android:flipInterval="4000"
+  android:inAnimation="@anim/widget_adaptive_in"
+  android:outAnimation="@anim/widget_adaptive_out" />

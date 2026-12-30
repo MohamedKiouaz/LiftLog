@@ -1,8 +1,110 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
   android:id="@+id/widget_root"
   android:layout_width="match_parent"
   android:layout_height="match_parent"
-  android:background="@drawable/widget_background"
-  android:orientation="vertical"
-  android:padding="14dp" />
+  android:background="@drawable/widget_background">
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:paddingStart="12dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="8dp">
+
+    <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:gravity="center_vertical"
+      android:orientation="horizontal">
+
+      <FrameLayout
+        android:id="@+id/widget_todays_pick_tile"
+        android:layout_width="60dp"
+        android:layout_height="56dp"
+        android:layout_marginEnd="12dp"
+        android:background="@drawable/widget_adaptive_kind_legs">
+
+        <TextView
+          android:id="@+id/widget_todays_pick_type"
+          android:layout_width="match_parent"
+          android:layout_height="match_parent"
+          android:autoSizeMaxTextSize="17sp"
+          android:autoSizeMinTextSize="9sp"
+          android:autoSizeTextType="uniform"
+          android:fontFamily="sans-serif-black"
+          android:gravity="center"
+          android:maxLines="1"
+          android:paddingStart="6dp"
+          android:paddingEnd="6dp"
+          android:text="LEGS"
+          android:textColor="@color/widget_adaptive_on_kind"
+          android:textSize="16sp" />
+
+        <ImageView
+          android:id="@+id/widget_todays_pick_icon"
+          android:layout_width="28dp"
+          android:layout_height="28dp"
+          android:layout_gravity="center"
+          android:importantForAccessibility="no"
+          android:src="@drawable/widget_adaptive_dumbbell"
+          android:visibility="gone" />
+      </FrameLayout>
+
+      <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+          android:id="@+id/widget_todays_pick_name"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:ellipsize="end"
+          android:fontFamily="sans-serif-medium"
+          android:includeFontPadding="false"
+          android:maxLines="1"
+          android:text="Quads &amp; Glutes"
+          android:textColor="@color/widget_on_surface"
+          android:textSize="17sp" />
+
+        <TextView
+          android:id="@+id/widget_todays_pick_recovered"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="2dp"
+          android:ellipsize="end"
+          android:includeFontPadding="false"
+          android:maxLines="1"
+          android:text="92% recovered"
+          android:textColor="@color/widget_on_surface_variant"
+          android:textSize="13sp" />
+
+        <ProgressBar
+          android:id="@+id/widget_todays_pick_bar"
+          style="?android:attr/progressBarStyleHorizontal"
+          android:layout_width="match_parent"
+          android:layout_height="7dp"
+          android:layout_marginTop="6dp"
+          android:max="100"
+          android:minHeight="7dp"
+          android:progress="92"
+          android:progressDrawable="@drawable/widget_todays_pick_progress" />
+      </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+      android:id="@+id/widget_todays_pick_rows"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="8dp"
+      android:orientation="vertical"
+      android:paddingStart="4dp"
+      android:paddingEnd="0dp"
+      android:visibility="gone" />
+  </LinearLayout>
+</FrameLayout>

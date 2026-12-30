@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="106dp"
+  android:height="8dp"
+  android:viewportWidth="106"
+  android:viewportHeight="8">
+  <path android:fillColor="@color/widget_streak_flame" android:pathData="M0,4a4,4 0 1 0 8,0a4,4 0 1 0 -8,0zM28,4a4,4 0 1 0 8,0a4,4 0 1 0 -8,0zM42,4a4,4 0 1 0 8,0a4,4 0 1 0 -8,0zM56,4a4,4 0 1 0 8,0a4,4 0 1 0 -8,0zM70,4a4,4 0 1 0 8,0a4,4 0 1 0 -8,0zM84,4a4,4 0 1 0 8,0a4,4 0 1 0 -8,0zM98,4a4,4 0 1 0 8,0a4,4 0 1 0 -8,0z" />
+  <path android:fillColor="@color/widget_surface_high" android:pathData="M14,4a4,4 0 1 0 8,0a4,4 0 1 0 -8,0z" />
+</vector>

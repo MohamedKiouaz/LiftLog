@@ -4,5 +4,74 @@
   android:layout_width="match_parent"
   android:layout_height="match_parent"
   android:background="@drawable/widget_background"
-  android:orientation="vertical"
-  android:padding="14dp" />
+  android:gravity="center_vertical"
+  android:orientation="horizontal"
+  android:paddingHorizontal="14dp"
+  android:paddingVertical="10dp">
+  <LinearLayout
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:orientation="vertical">
+    <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:orientation="horizontal">
+      <TextView
+        android:id="@+id/throwback_when"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:text="A year ago"
+        android:textColor="@color/widget_primary"
+        android:textSize="12sp"
+        android:layout_weight="1"
+        android:fontFamily="sans-serif-medium" />
+      <TextView
+        android:id="@+id/throwback_gain"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:text="+33%"
+        android:textColor="@color/widget_primary"
+        android:textSize="12sp"
+        android:layout_marginStart="4dp"
+        android:visibility="gone"
+        android:textStyle="bold" />
+    </LinearLayout>
+    <TextView
+      android:id="@+id/throwback_exercise"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:ellipsize="end"
+      android:includeFontPadding="false"
+      android:maxLines="1"
+      android:text="Bench Press"
+      android:textColor="@color/widget_on_surface"
+      android:textSize="15sp"
+      android:layout_marginTop="2dp"
+      android:textStyle="bold" />
+    <TextView
+      android:id="@+id/throwback_values"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:ellipsize="end"
+      android:includeFontPadding="false"
+      android:maxLines="1"
+      android:text="60kg → 80kg"
+      android:textColor="@color/widget_on_surface_variant"
+      android:textSize="13sp"
+      android:layout_marginTop="2dp" />
+  </LinearLayout>
+  <ImageView
+    android:id="@+id/throwback_bars"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="10dp"
+    android:importantForAccessibility="no"
+    android:src="@drawable/widget_throwback_preview" />
+</LinearLayout>

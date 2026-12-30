@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/widget_root"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@drawable/widget_background"
+  android:gravity="center_horizontal"
+  android:orientation="vertical"
+  android:paddingHorizontal="14dp"
+  android:paddingVertical="12dp">
+  <ImageView
+    android:id="@+id/widget_barbell_image"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:importantForAccessibility="no"
+    android:scaleType="fitCenter"
+    android:src="@drawable/widget_barbell_preview"
+    android:layout_weight="1" />
+  <TextView
+    android:id="@+id/widget_barbell_title"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:ellipsize="end"
+    android:includeFontPadding="false"
+    android:maxLines="1"
+    android:text="12 week streak"
+    android:textColor="@color/widget_on_surface"
+    android:textSize="14sp"
+    android:textStyle="bold"
+    android:layout_marginTop="4dp" />
+  <TextView
+    android:id="@+id/widget_barbell_state"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:ellipsize="end"
+    android:includeFontPadding="false"
+    android:maxLines="1"
+    android:text="Lifted this week"
+    android:textColor="@color/widget_on_surface_variant"
+    android:textSize="12sp"
+    android:layout_marginTop="3dp" />
+</LinearLayout>

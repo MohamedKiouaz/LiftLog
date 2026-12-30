@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/widget_adaptive_card"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@drawable/widget_adaptive_kind_push">
+
+  <ImageView
+    android:layout_width="104dp"
+    android:layout_height="104dp"
+    android:layout_gravity="bottom|end"
+    android:alpha="0.1"
+    android:importantForAccessibility="no"
+    android:src="@drawable/widget_adaptive_dumbbell" />
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:paddingStart="16dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="8dp">
+
+    <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:gravity="center_vertical"
+      android:orientation="horizontal">
+
+      <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+          android:id="@+id/widget_adaptive_eyebrow"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:ellipsize="end"
+          android:fontFamily="sans-serif-medium"
+          android:includeFontPadding="false"
+          android:letterSpacing="0.08"
+          android:maxLines="1"
+          android:text="NEXT"
+          android:textColor="@color/widget_adaptive_on_kind_variant"
+          android:textSize="10sp" />
+
+        <TextView
+          android:id="@+id/widget_adaptive_type"
+          android:layout_width="match_parent"
+          android:layout_height="32dp"
+          android:autoSizeMaxTextSize="27sp"
+          android:autoSizeMinTextSize="13sp"
+          android:autoSizeTextType="uniform"
+          android:ellipsize="end"
+          android:fontFamily="sans-serif-black"
+          android:gravity="center_vertical"
+          android:includeFontPadding="false"
+          android:maxLines="1"
+          android:text="PUSH"
+          android:textColor="@color/widget_adaptive_on_kind"
+          android:textSize="24sp" />
+
+        <TextView
+          android:id="@+id/widget_adaptive_name"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:ellipsize="end"
+          android:includeFontPadding="false"
+          android:maxLines="1"
+          android:text="Chest &amp; Triceps"
+          android:textColor="@color/widget_adaptive_on_kind_variant"
+          android:textSize="12sp" />
+      </LinearLayout>
+
+    <ImageView
+      android:id="@+id/widget_adaptive_play"
+      android:layout_width="48dp"
+      android:layout_height="48dp"
+      android:layout_marginStart="8dp"
+      android:background="@drawable/widget_adaptive_light_button"
+      android:contentDescription="Start"
+      android:padding="11dp"
+      android:src="@drawable/widget_adaptive_play"
+      android:tint="@color/widget_adaptive_on_light_button" />
+
+    <TextView
+      android:id="@+id/widget_adaptive_start"
+      android:layout_width="wrap_content"
+      android:layout_height="44dp"
+      android:layout_marginStart="10dp"
+      android:background="@drawable/widget_adaptive_light_button"
+      android:drawableStart="@drawable/widget_adaptive_play"
+      android:drawablePadding="4dp"
+      android:drawableTint="@color/widget_adaptive_on_light_button"
+      android:fontFamily="sans-serif-medium"
+      android:gravity="center"
+      android:maxLines="1"
+      android:paddingStart="14dp"
+      android:paddingEnd="18dp"
+      android:text="Start"
+      android:textColor="@color/widget_adaptive_on_light_button"
+      android:textSize="15sp"
+      android:visibility="gone" />
+    </LinearLayout>
+
+    <LinearLayout
+      android:id="@+id/widget_adaptive_rows"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="8dp"
+      android:orientation="vertical"
+      android:paddingEnd="4dp"
+      android:visibility="gone" />
+  </LinearLayout>
+</FrameLayout>

@@ -213,7 +213,9 @@ export function widgetSnapshotOf(input: {
   return {
     lastSession: last
       ? {
-          ...workoutOf(last.session),
+          ...workoutOf(
+            last.session.with({ recordedExercises: last.session.recordedExercises.filter((x) => x.isStarted) }),
+          ),
           finishedAtMs: last.end,
           durationMinutes: last.session.duration ? last.session.duration.toMinutes() : null,
           volumeKg: kgOf(last.session),

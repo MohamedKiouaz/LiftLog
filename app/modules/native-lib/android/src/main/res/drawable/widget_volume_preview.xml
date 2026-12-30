@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="105dp"
+  android:height="56dp"
+  android:viewportWidth="105"
+  android:viewportHeight="56">
+  <path android:fillAlpha="0.45" android:fillColor="@color/widget_primary" android:pathData="M5,21.76h4.5a3,3 0 0 1 3,3v26.24a3,3 0 0 1 -3,3h-4.5a3,3 0 0 1 -3,-3v-26.24a3,3 0 0 1 3,-3zM35,12.4h4.5a3,3 0 0 1 3,3v35.6a3,3 0 0 1 -3,3h-4.5a3,3 0 0 1 -3,-3v-35.6a3,3 0 0 1 3,-3zM50,30.6h4.5a3,3 0 0 1 3,3v17.4a3,3 0 0 1 -3,3h-4.5a3,3 0 0 1 -3,-3v-17.4a3,3 0 0 1 3,-3zM80,2h4.5a3,3 0 0 1 3,3v46a3,3 0 0 1 -3,3h-4.5a3,3 0 0 1 -3,-3v-46a3,3 0 0 1 3,-3z" />
+  <path android:fillColor="@color/widget_surface_high" android:pathData="M18.5,51h7.5a1.5,1.5 0 0 1 1.5,1.5v0a1.5,1.5 0 0 1 -1.5,1.5h-7.5a1.5,1.5 0 0 1 -1.5,-1.5v-0a1.5,1.5 0 0 1 1.5,-1.5zM63.5,51h7.5a1.5,1.5 0 0 1 1.5,1.5v0a1.5,1.5 0 0 1 -1.5,1.5h-7.5a1.5,1.5 0 0 1 -1.5,-1.5v-0a1.5,1.5 0 0 1 1.5,-1.5z" />
+  <path android:fillColor="@color/widget_primary" android:pathData="M95,17.6h4.5a3,3 0 0 1 3,3v30.4a3,3 0 0 1 -3,3h-4.5a3,3 0 0 1 -3,-3v-30.4a3,3 0 0 1 3,-3z" />
+</vector>
