@@ -116,7 +116,7 @@ function SharedSessionActions({ sharedItem }: { sharedItem: SharedSession }) {
   const { t } = useTranslate();
   const activeProgramId = useAppSelector((x) => x.program.activePlanId);
   const { push } = useRouter();
-  const { start } = useStartWorkoutWithConfirmation();
+  const { startNew } = useStartWorkoutWithConfirmation();
 
   const saveToPlan = () => {
     dispatch(
@@ -135,7 +135,7 @@ function SharedSessionActions({ sharedItem }: { sharedItem: SharedSession }) {
         label: t('feed.shared_session.start_workout.button'),
         icon: PlayCircleIcon,
         systemImage: 'play.circle',
-        onPress: () => start(session.with({ id: uuid() })),
+        onPress: () => startNew(session.with({ id: uuid() })),
       }}
       secondary={[
         {

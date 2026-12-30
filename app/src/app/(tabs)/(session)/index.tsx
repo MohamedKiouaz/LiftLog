@@ -41,10 +41,12 @@ import { useStreakToolbarItem } from '@/components/history/streak-toolbar-item';
 
 function ListUpcomingWorkouts({
   upcoming,
-  startSession,
+  startNewSession,
+  resumeSession,
 }: {
   upcoming: readonly Session[];
-  startSession: (s: Session) => void;
+  startNewSession: (s: Session) => void;
+  resumeSession: (s: Session) => void;
 }) {
   const plan = useAppSelector(selectActiveProgram);
   const { t } = useTranslate();
@@ -115,7 +117,7 @@ function ListUpcomingWorkouts({
                   systemImage="play.circle"
                   testID="resume-workout-button"
                   label={t('workout.resume.button')}
-                  onPress={() => startSession(session)}
+                  onPress={() => resumeSession(session)}
                 />
               </>
             )}
@@ -162,7 +164,7 @@ function ListUpcomingWorkouts({
                     systemImage="play.circle"
                     testID="start-resume-workout-button"
                     label={session.isStarted ? t('workout.resume.button') : t('workout.start.button')}
-                    onPress={() => startSession(session)}
+                    onPress={() => startNewSession(session)}
                   />
                 </>
               );
@@ -262,7 +264,7 @@ export default function Index() {
   const dispatch = useDispatch();
   const { t } = useTranslate();
   const currentBodyweight = upcomingSessions.map((x) => x.at(0)?.bodyweight).unwrapOr(undefined);
-  const { start } = useStartWorkoutWithConfirmation();
+  const { start, startNew } = useStartWorkoutWithConfirmation();
   const streakToolbarItem = useStreakToolbarItem(useStreakStats());
   const welcomeWizardCompleted = useAppSelector((s) => s.settings.welcomeWizardCompleted);
   const { push } = useRouter();
@@ -306,7 +308,7 @@ export default function Index() {
       <Remote
         value={upcomingSessions}
         success={(upcoming) => {
-          return <ListUpcomingWorkouts startSession={start} upcoming={upcoming} />;
+          return <ListUpcomingWorkouts startNewSession={startNew} resumeSession={start} upcoming={upcoming} />;
         }}
       />
     </FullHeightScrollView>

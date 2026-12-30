@@ -4,10 +4,13 @@ import { selectActiveSession } from '@/store/stored-sessions';
 import { useStartWorkout } from '@/hooks/useStartWorkout';
 import { useConfirmReplaceWorkout } from '@/hooks/useConfirmReplaceWorkout';
 import { useRouter } from 'expo-router';
+import { LocalDate } from '@js-joda/core';
 
 /**
  * Opens a session as the workout in progress, asking first when that would replace a different
  * unfinished one.
+ *
+ * `start` keeps the session's date, so it is for resuming. `startNew` is for a workout that begins now.
  *
  * `onStarted` runs once the session is going ahead, before its screen is opened - after the prompt is
  * confirmed, not when it is raised.
@@ -28,5 +31,7 @@ export function useStartWorkoutWithConfirmation({ onStarted }: { onStarted?: (se
 
   const start = (session: Session) => confirmReplaceWorkout(session, () => open(session));
 
-  return { start };
+  const startNew = (session: Session) => start(session.isStarted ? session : session.with({ date: LocalDate.now() }));
+
+  return { start, startNew };
 }
