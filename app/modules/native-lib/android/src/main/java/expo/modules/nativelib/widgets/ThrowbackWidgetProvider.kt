@@ -1,6 +1,7 @@
 package expo.modules.nativelib.widgets
 
 import android.content.Context
+import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.util.TypedValue
@@ -29,29 +30,22 @@ class ThrowbackWidgetProvider : SnapshotWidgetProvider() {
         views.setTextViewTextSize(R.id.throwback_values, TypedValue.COMPLEX_UNIT_SP, if (isTall) 16f else 13f)
         views.setTextViewText(
             R.id.throwback_exercise,
-            throwback?.exercise ?: if (snapshot?.lastSession == null) "No workouts yet" else "No throwback yet",
+            throwback?.exercise ?: if (snapshot?.lastSession == null) noWorkouts(context, snapshot) else snapshot.labels.noThrowback,
         )
         if (throwback != null) {
-            views.setTextViewText(R.id.throwback_when, whenText(throwback.daysAgo))
+            views.setTextViewText(R.id.throwback_when, throwback.whenText)
             views.setTextViewText(R.id.throwback_gain, "+${throwback.gainPercent}%")
             views.setTextViewText(R.id.throwback_values, "${throwback.before} → ${throwback.now}")
         }
         if (!isNarrow) {
             val height = (size.heightDp - 20f).coerceIn(36f, 140f)
             val width = if (isTall) minOf(size.widthDp * 0.38f, 130f) else 64f
-            views.setImageViewBitmap(R.id.throwback_bars, drawBars(context, throwback?.gainPercent, width, height))
+            WidgetCanvas.setImage(context, views, R.id.throwback_bars, width, height) { themed -> drawBars(themed, this, throwback?.gainPercent, width, height) }
         }
         return views
     }
 
-    private fun whenText(daysAgo: Int) = when {
-        daysAgo >= 330 -> "A year ago"
-        daysAgo >= 150 -> "6 months ago"
-        daysAgo >= 60 -> "3 months ago"
-        else -> "A month ago"
-    }
-
-    private fun drawBars(context: Context, gainPercent: Int?, width: Float, height: Float) = recoveryBitmap(context, width, height) { canvas ->
+    private fun drawBars(context: Context, canvas: Canvas, gainPercent: Int?, width: Float, height: Float) {
         val primary = context.getColor(R.color.widget_primary)
         val muted = context.getColor(R.color.widget_surface_high)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -63,13 +57,13 @@ class ThrowbackWidgetProvider : SnapshotWidgetProvider() {
         val radius = minOf(barWidth * 0.28f, 10f)
         val thenHeight = (height - top) * 100f / (100f + (gainPercent ?: 60).coerceAtLeast(0))
 
-        paint.color = if (gainPercent == null) muted else blendColors(muted, primary, 0.25f)
+        paint.color = if (gainPercent == null) muted else WidgetCanvas.mix(muted, primary, 0.25f)
         canvas.drawRoundRect(left, height - thenHeight, left + barWidth, height, radius, radius, paint)
         paint.color = if (gainPercent == null) muted else primary
         canvas.drawRoundRect(width - barWidth, top, width, height, radius, radius, paint)
-        if (gainPercent == null) return@recoveryBitmap
+        if (gainPercent == null) return
 
-        val confetti = listOf(primary, context.getColor(R.color.widget_accent), blendColors(muted, primary, 0.5f))
+        val confetti = listOf(primary, context.getColor(R.color.widget_accent), WidgetCanvas.mix(muted, primary, 0.5f))
         val area = (height - thenHeight - top).coerceAtLeast(0f)
         listOf(0.02f to 0.15f, 0.2f to 0.55f, 0.38f to 0.05f, 0.5f to 0.4f, 0.05f to 0.8f).forEachIndexed { index, (x, y) ->
             paint.color = confetti[index % confetti.size]

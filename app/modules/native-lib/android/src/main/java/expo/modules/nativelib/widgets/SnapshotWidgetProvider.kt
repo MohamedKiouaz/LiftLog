@@ -11,6 +11,8 @@ import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.widget.RemoteViews
+import expo.modules.nativelib.R
+import org.json.JSONException
 import org.json.JSONObject
 import java.time.LocalDate
 import java.time.ZoneId
@@ -51,14 +53,9 @@ abstract class SnapshotWidgetProvider : AppWidgetProvider() {
 
         private val providers = listOf(
             AdaptiveWidgetProvider::class.java,
-            NextWorkoutWidgetProvider::class.java,
-            TodaysPickWidgetProvider::class.java,
-            BarbellWidgetProvider::class.java,
             StreakWidgetProvider::class.java,
-            VolumeWidgetProvider::class.java,
             CalendarWidgetProvider::class.java,
             RecoveryMapWidgetProvider::class.java,
-            NextRecoveryWidgetProvider::class.java,
             ThrowbackWidgetProvider::class.java,
         )
 
@@ -80,7 +77,17 @@ abstract class SnapshotWidgetProvider : AppWidgetProvider() {
         private fun readSnapshot(context: Context): WidgetSnapshot? =
             context.getSharedPreferences(preferencesName, Context.MODE_PRIVATE)
                 .getString(snapshotKey, null)
-                ?.let { WidgetSnapshot(JSONObject(it)) }
+                ?.let {
+                    try {
+                        WidgetSnapshot(JSONObject(it))
+                    } catch (error: JSONException) {
+                        Log.w("LiftLogWidget", "Another version of the app wrote the snapshot", error)
+                        null
+                    }
+                }
+
+        fun noWorkouts(context: Context, snapshot: WidgetSnapshot?): String =
+            snapshot?.labels?.noWorkouts ?: context.getString(R.string.widget_no_workouts)
 
         /** Opens the app. */
         fun openApp(context: Context): PendingIntent = link(context, "liftlog://", 1)

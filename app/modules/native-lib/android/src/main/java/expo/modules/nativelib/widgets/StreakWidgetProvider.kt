@@ -23,10 +23,10 @@ class StreakWidgetProvider : SnapshotWidgetProvider() {
         )
         views.setTextViewText(R.id.widget_streak_weeks, "${streak?.weeks(today) ?: 0}")
         views.setViewVisibility(R.id.widget_streak_weeks, if (hasWorkouts) View.VISIBLE else View.GONE)
-        val separator = if (tall) " " else "\n"
         views.setTextViewText(
             R.id.widget_streak_label,
-            if (hasWorkouts) "week${separator}streak" else "No workouts${separator}yet",
+            (if (snapshot != null && hasWorkouts) snapshot.labels.weekStreak else noWorkouts(context, snapshot))
+                .let { if (tall) it else it.replaceFirst(' ', '\n') },
         )
 
         val showDots = streak != null && hasWorkouts && size.heightDp >= 72
@@ -34,14 +34,14 @@ class StreakWidgetProvider : SnapshotWidgetProvider() {
         if (streak != null && showDots) {
             val thisWeek = streak.weekStart(today)
             val weeks = List(streakDots) { thisWeek.minusWeeks((streakDots - 1 - it).toLong()) in streak.trainedWeekStarts }
-            BarbellCanvas.setImage(context, views, R.id.widget_streak_dots, streakDots * 14f - 6, 8f) { themed ->
+            WidgetCanvas.setImage(context, views, R.id.widget_streak_dots, streakDots * 14f - 6, 8f) { themed ->
                 weeks.forEachIndexed { i, done ->
                     val x = 4f + i * 14
                     when {
-                        done -> drawCircle(x, 4f, 4f, BarbellCanvas.fill(themed.getColor(R.color.widget_streak_flame)))
+                        done -> drawCircle(x, 4f, 4f, WidgetCanvas.fill(themed.getColor(R.color.widget_streak_flame)))
                         i == weeks.lastIndex ->
-                            drawCircle(x, 4f, 3.25f, BarbellCanvas.stroke(themed.getColor(R.color.widget_on_surface_variant), 1.5f))
-                        else -> drawCircle(x, 4f, 4f, BarbellCanvas.fill(themed.getColor(R.color.widget_surface_high)))
+                            drawCircle(x, 4f, 3.25f, WidgetCanvas.stroke(themed.getColor(R.color.widget_on_surface_variant), 1.5f))
+                        else -> drawCircle(x, 4f, 4f, WidgetCanvas.fill(themed.getColor(R.color.widget_surface_high)))
                     }
                 }
             }

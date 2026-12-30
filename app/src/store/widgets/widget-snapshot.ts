@@ -1,14 +1,18 @@
-import { calculateStreak } from '@/store/activity';
 import { weekStart } from '@/store/activity/week-start';
 import { personalRecordsOf, PersonalRecord } from '@/store/stats/personal-records';
 import { formatWeight } from '@/utils/format-weight';
 import { analyseMuscleVolume, completedExerciseSets, plannedExerciseSets } from '@/utils/muscle-volume';
-import { toKeySegment } from '@/utils/exercise-meta';
+import { toKeySegment, translateExerciseMeta } from '@/utils/exercise-meta';
+import { WidgetLabels, widgetLabelsOf } from '@/store/widgets/widget-labels';
 import { DayOfWeek, LocalDate } from '@js-joda/core';
 import type { Performance } from '@liftlog/database/performance';
 import { SessionBlueprint } from '@liftlog/models/blueprint-models';
 import { DescriptorIndex } from '@liftlog/models/exercise-descriptor-index';
 import { RecordedWeightedExercise, Session } from '@liftlog/models/session-models';
+import { WeightUnit } from '@liftlog/models/weight';
+import { useTranslate } from '@tolgee/react';
+
+type TranslateFn = ReturnType<typeof useTranslate>['t'];
 
 export type WorkoutKind = 'push' | 'pull' | 'legs' | 'upper' | 'lower' | 'full';
 
@@ -23,13 +27,13 @@ interface WidgetExercise {
 interface WidgetWorkout {
   name: string;
   kind: WorkoutKind | null;
+  kindLabel: string | null;
   exercises: WidgetExercise[];
-  /** Muscle keys, most trained first. */
-  muscles: string[];
 }
 
 interface WidgetRecord {
-  kind: PersonalRecord['kind'];
+  /** Such as `New PR · Weight`. */
+  label: string;
   exercise: string;
   value: string;
   previous: string;
@@ -37,14 +41,21 @@ interface WidgetRecord {
 
 /** Everything the Android home screen widgets show. They work out anything that depends on the time themselves. */
 export interface WidgetSnapshot {
+  /** Language tag of the app, for the names of months and days. */
+  locale: string;
+  labels: WidgetLabels;
   lastSession:
     | (WidgetWorkout & {
         finishedAtMs: number;
-        durationMinutes: number | null;
+        sets: string;
+        duration: string | null;
         volumeKg: number;
-        /** Volume of the workout with the same name before this one. */
-        previousVolumeKg: number | null;
-        setCount: number;
+        /** Title of the volume, or of the workout when it has no weight. */
+        volumeTitle: string;
+        /** In the preferred unit, or null without any weight. */
+        volume: string | null;
+        /** Compared to the workout with the same name before this one. */
+        volumeChange: string | null;
         records: WidgetRecord[];
       })
     | null;
@@ -55,22 +66,30 @@ export interface WidgetSnapshot {
   /** Oldest first, only days with a workout. */
   days: { date: string; workouts: number; volumeKg: number }[];
   streak: {
-    /** Weeks in a row including the current one once trained, as of when this was written. */
-    weeks: number;
-    trainedThisWeek: boolean;
     /** Newest first, as ISO dates. */
     trainedWeekStarts: string[];
     /** 1 is Monday and 7 is Sunday. */
     firstDayOfWeek: number;
   };
-  muscles: { key: string; label: string; lastTrainedMs: number | null; lastSets: number; setsLast7Days: number }[];
+  muscles: { key: string; label: string; lastTrainedMs: number | null }[];
   planWorkouts: WidgetWorkout[];
   /** Best weight then and now of an exercise done about a month, half a year or a year ago, longest ago first. */
-  throwbacks: { exercise: string; date: string; daysAgo: number; before: string; now: string; gainPercent: number }[];
+  throwbacks: { exercise: string; when: string; before: string; now: string; gainPercent: number }[];
 }
 
 const recentGapCount = 20;
-const throwbackDays = [365, 180, 90, 30];
+const throwbackPeriods = [
+  { daysAgo: 365, label: 'widget.throwback.year.label' },
+  { daysAgo: 180, label: 'widget.throwback.half_year.label' },
+  { daysAgo: 90, label: 'widget.throwback.quarter.label' },
+  { daysAgo: 30, label: 'widget.throwback.month.label' },
+] as const;
+const recordLabels = {
+  heaviest: 'widget.adaptive.record.heaviest.label',
+  oneRepMax: 'widget.adaptive.record.one_rep_max.label',
+  mostReps: 'widget.adaptive.record.most_reps.label',
+  bestSet: 'widget.adaptive.record.best_set.label',
+} as const satisfies Record<PersonalRecord['kind'], string>;
 const throwbackToleranceDays = 7;
 
 const endMs = (session: Session) =>
@@ -129,9 +148,11 @@ export function widgetSnapshotOf(input: {
   allMuscles: string[];
   firstDayOfWeek: DayOfWeek;
   today: LocalDate;
-  muscleLabel: (muscle: string) => string;
+  weightUnit: WeightUnit;
+  locale: string;
+  t: TranslateFn;
 }): WidgetSnapshot {
-  const { descriptors, allMuscles, today, firstDayOfWeek } = input;
+  const { descriptors, allMuscles, today, firstDayOfWeek, t } = input;
   const finished = input.sessions
     .flatMap((session) => {
       const end = endMs(session);
@@ -139,6 +160,10 @@ export function widgetSnapshotOf(input: {
     })
     .sort((a, b) => b.end - a.end);
   const kgOf = (session: Session) => session.totalWeightLifted.convertTo('kilograms').value.toNumber();
+  const kindOf = (name: string, muscleSets: { key: string; sets: number }[]) => {
+    const kind = workoutKind(name, muscleSets);
+    return { kind, kindLabel: kind && t(`widget.kind.${kind}.label`) };
+  };
   const musclesOf = (sets: { name: string; sets: number }[]) =>
     analyseMuscleVolume(sets, descriptors, allMuscles)
       .muscles.filter((x) => x.sets > 0)
@@ -148,7 +173,7 @@ export function widgetSnapshotOf(input: {
     const muscles = musclesOf(plannedExerciseSets([session.blueprint]));
     return {
       name: session.blueprint.name,
-      kind: workoutKind(session.blueprint.name, muscles),
+      ...kindOf(session.blueprint.name, muscles),
       exercises: session.recordedExercises.map((exercise) => {
         if (!(exercise instanceof RecordedWeightedExercise)) {
           return { name: exercise.blueprint.name, sets: '', weight: '' };
@@ -162,7 +187,6 @@ export function widgetSnapshotOf(input: {
           weight: exercise.maxWeight.value.isGreaterThan(0) ? formatWeight(exercise.maxWeight) : '',
         };
       }),
-      muscles: muscles.map((x) => x.key),
     };
   };
 
@@ -173,36 +197,21 @@ export function widgetSnapshotOf(input: {
     days.set(date, { date, workouts: day.workouts + 1, volumeKg: day.volumeKg + kgOf(session) });
   }
 
-  const streak = calculateStreak(
-    finished.map(({ session }) => ({ date: session.date, isStarted: true })),
-    firstDayOfWeek,
-    today,
-  );
-
   const muscles = new Map(
     allMuscles.map((muscle) => [
       toKeySegment(muscle),
       {
         key: toKeySegment(muscle),
-        label: input.muscleLabel(muscle),
+        label: translateExerciseMeta(t, 'muscle', muscle),
         lastTrainedMs: null as number | null,
-        lastSets: 0,
-        setsLast7Days: 0,
       },
     ]),
   );
   for (const { session, end } of finished.filter((x) => !x.session.date.isBefore(today.minusDays(60)))) {
-    for (const { key, sets } of musclesOf(completedExerciseSets(session))) {
+    for (const { key } of musclesOf(completedExerciseSets(session))) {
       const muscle = muscles.get(key);
-      if (!muscle) {
-        continue;
-      }
-      if (muscle.lastTrainedMs === null) {
-        muscle.lastTrainedMs = end;
-        muscle.lastSets = sets;
-      }
-      if (session.date.isAfter(today.minusDays(7))) {
-        muscle.setsLast7Days += sets;
+      if (muscle) {
+        muscle.lastTrainedMs ??= end;
       }
     }
   }
@@ -210,18 +219,32 @@ export function widgetSnapshotOf(input: {
   const last = finished[0];
   const previous = last && finished.slice(1).find((x) => x.session.blueprint.name === last.session.blueprint.name);
 
+  const lastVolumeKg = last ? kgOf(last.session) : 0;
+  const lastKind = last && workoutOf(last.session).kindLabel;
+  const lastMinutes = last?.session.duration?.toMinutes() ?? 0;
+
   return {
+    locale: input.locale,
+    labels: widgetLabelsOf(t),
     lastSession: last
       ? {
           ...workoutOf(
             last.session.with({ recordedExercises: last.session.recordedExercises.filter((x) => x.isStarted) }),
           ),
           finishedAtMs: last.end,
-          durationMinutes: last.session.duration ? last.session.duration.toMinutes() : null,
-          volumeKg: kgOf(last.session),
-          previousVolumeKg: previous ? kgOf(previous.session) : null,
-          setCount: last.session.completedSetCount,
-          records: (personalRecordsOf(input.performances).get(last.session.id) ?? []).map(widgetRecordOf),
+          sets: t(last.session.completedSetCount === 1 ? 'widget.adaptive.sets.one' : 'widget.adaptive.sets.other', {
+            count: last.session.completedSetCount,
+          }),
+          duration: lastMinutes > 0 ? t('widget.adaptive.minutes.label', { count: lastMinutes }) : null,
+          volumeKg: lastVolumeKg,
+          volumeTitle: t(lastVolumeKg > 0 ? 'widget.adaptive.volume.label' : 'widget.adaptive.done.label', {
+            workout: lastKind ?? last.session.blueprint.name,
+          }),
+          volume: lastVolumeKg > 0 ? formatWeight(last.session.totalWeightLifted.convertTo(input.weightUnit), 0) : null,
+          volumeChange: volumeChangeOf(lastVolumeKg, previous ? kgOf(previous.session) : 0, t),
+          records: (personalRecordsOf(input.performances).get(last.session.id) ?? []).map((record) =>
+            widgetRecordOf(record, t),
+          ),
         }
       : null,
     nextSession: input.nextSession ? workoutOf(input.nextSession) : null,
@@ -229,8 +252,6 @@ export function widgetSnapshotOf(input: {
     medianGapMs: medianGapMs(finished.map((x) => x.end)),
     days: [...days.values()],
     streak: {
-      weeks: streak.weeks + (streak.state === 'secured' ? 1 : 0),
-      trainedThisWeek: streak.state === 'secured',
       trainedWeekStarts: [...new Set(finished.map((x) => weekStart(x.session.date, firstDayOfWeek).toString()))],
       firstDayOfWeek: firstDayOfWeek.value(),
     },
@@ -239,34 +260,45 @@ export function widgetSnapshotOf(input: {
       const planned = musclesOf(plannedExerciseSets([blueprint]));
       return {
         name: blueprint.name,
-        kind: workoutKind(blueprint.name, planned),
+        ...kindOf(blueprint.name, planned),
         exercises: plannedExerciseSets([blueprint]).map((x) => ({ name: x.name, sets: `${x.sets}`, weight: '' })),
-        muscles: planned.map((x) => x.key),
       };
     }),
     throwbacks: throwbacksOf(
       finished.map((x) => x.session),
       today,
+      t,
     ),
   };
 }
 
-function widgetRecordOf(record: PersonalRecord): WidgetRecord {
-  const format = (value: typeof record.value) => (typeof value === 'number' ? `${value} reps` : formatWeight(value, 1));
+function volumeChangeOf(volumeKg: number, previousVolumeKg: number, t: TranslateFn): string | null {
+  if (!volumeKg || !previousVolumeKg) {
+    return null;
+  }
+  const percent = Math.round((volumeKg / previousVolumeKg - 1) * 100);
+  return percent
+    ? t('widget.adaptive.volume_change.label', { change: `${percent > 0 ? '▲' : '▼'} ${Math.abs(percent)}%` })
+    : t('widget.adaptive.volume_same.label');
+}
+
+function widgetRecordOf(record: PersonalRecord, t: TranslateFn): WidgetRecord {
+  const format = (value: typeof record.value) =>
+    typeof value === 'number' ? t('workout.post_workout.reps.label', { count: value }) : formatWeight(value, 1);
   return {
-    kind: record.kind,
+    label: t(recordLabels[record.kind]),
     exercise: record.exerciseName,
     value: format(record.value),
     previous: format(record.previous),
   };
 }
 
-function throwbacksOf(newestFirst: Session[], today: LocalDate): WidgetSnapshot['throwbacks'] {
+function throwbacksOf(newestFirst: Session[], today: LocalDate, t: TranslateFn): WidgetSnapshot['throwbacks'] {
   const weighted = (session: Session) =>
     session.recordedExercises.flatMap((x) =>
       x instanceof RecordedWeightedExercise && x.isStarted && x.maxWeight.value.isGreaterThan(0) ? [x] : [],
     );
-  return throwbackDays.flatMap((daysAgo) => {
+  return throwbackPeriods.flatMap(({ daysAgo, label }) => {
     const target = today.minusDays(daysAgo);
     const gains = newestFirst
       .filter(
@@ -285,8 +317,7 @@ function throwbacksOf(newestFirst: Session[], today: LocalDate): WidgetSnapshot[
             ? [
                 {
                   exercise: then.blueprint.name,
-                  date: session.date.toString(),
-                  daysAgo,
+                  when: t(label),
                   before: formatWeight(then.maxWeight),
                   now: formatWeight(now.maxWeight),
                   gainPercent: Math.round((kg(now) / kg(then) - 1) * 100),

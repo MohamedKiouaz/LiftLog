@@ -13,21 +13,22 @@ import kotlin.math.min
 class CalendarWidgetProvider : SnapshotWidgetProvider() {
     override fun render(context: Context, snapshot: WidgetSnapshot?, size: WidgetSize): RemoteViews {
         val today = LocalDate.now()
+        val locale = snapshot?.locale ?: Locale.getDefault()
         val days = snapshot?.days.orEmpty().filter { it.date.year == today.year && it.date.month == today.month }
         val workouts = days.sumOf { it.workouts }
 
         val views = RemoteViews(context.packageName, R.layout.widget_calendar)
-        views.setTextViewText(R.id.widget_calendar_month, today.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH))
+        views.setTextViewText(R.id.widget_calendar_month, today.month.getDisplayName(TextStyle.FULL_STANDALONE, locale).replaceFirstChar { it.titlecase(locale) })
         views.setTextViewText(
             R.id.widget_calendar_count,
             when {
                 size.widthDp < 200 -> "$workouts"
-                snapshot?.days.isNullOrEmpty() -> "No workouts yet"
-                workouts == 1 -> "1 workout"
-                else -> "$workouts workouts"
+                snapshot == null || snapshot.days.isEmpty() -> noWorkouts(context, snapshot)
+                workouts == 1 -> snapshot.labels.workout.withCount(1)
+                else -> snapshot.labels.workouts.withCount(workouts)
             },
         )
-        drawMonth(context, views, size.widthDp - 28f, size.heightDp - 56f, today, days, snapshot?.streak?.firstDayOfWeek ?: 1)
+        drawMonth(context, views, size.widthDp - 28f, size.heightDp - 56f, today, days, snapshot?.streak?.firstDayOfWeek ?: 1, locale)
         views.setOnClickPendingIntent(R.id.widget_root, openHistory(context))
         return views
     }
@@ -40,6 +41,7 @@ class CalendarWidgetProvider : SnapshotWidgetProvider() {
         today: LocalDate,
         days: List<Day>,
         firstDayOfWeek: Int,
+        locale: Locale,
     ) {
         val first = today.withDayOfMonth(1)
         val offset = (first.dayOfWeek.value - firstDayOfWeek + 7) % 7
@@ -54,15 +56,15 @@ class CalendarWidgetProvider : SnapshotWidgetProvider() {
         val trained = days.associateBy { it.date }
         val highest = days.maxOfOrNull { it.volumeKg }?.coerceAtLeast(1.0) ?: 1.0
 
-        BarbellCanvas.setImage(context, views, R.id.widget_calendar_grid, width, height) { themed ->
+        WidgetCanvas.setImage(context, views, R.id.widget_calendar_grid, width, height) { themed ->
             val surface = themed.getColor(R.color.widget_surface)
             val primary = themed.getColor(R.color.widget_primary)
             val onSurface = themed.getColor(R.color.widget_on_surface)
             val muted = themed.getColor(R.color.widget_on_surface_variant)
             if (labelled) {
                 repeat(7) {
-                    val initial = DayOfWeek.of((firstDayOfWeek - 1 + it) % 7 + 1).getDisplayName(TextStyle.NARROW, Locale.ENGLISH)
-                    drawText(initial, column * (it + 0.5f), header - 6, BarbellCanvas.text(muted, 10f))
+                    val initial = DayOfWeek.of((firstDayOfWeek - 1 + it) % 7 + 1).getDisplayName(TextStyle.NARROW_STANDALONE, locale)
+                    drawText(initial, column * (it + 0.5f), header - 6, WidgetCanvas.text(muted, 10f))
                 }
             }
             repeat(today.lengthOfMonth()) { index ->
@@ -73,18 +75,18 @@ class CalendarWidgetProvider : SnapshotWidgetProvider() {
                 val radius = cellHeight * 0.32f
                 val strength = trained[date]?.let { 0.35f + 0.65f * (it.volumeKg / highest).toFloat() }
                 if (strength != null) {
-                    drawRoundRect(cell, radius, radius, BarbellCanvas.fill(BarbellCanvas.mix(surface, primary, strength)))
+                    drawRoundRect(cell, radius, radius, WidgetCanvas.fill(WidgetCanvas.mix(surface, primary, strength)))
                 }
                 if (date == today) {
-                    drawRoundRect(cell, radius, radius, BarbellCanvas.stroke(onSurface, 1.5f))
+                    drawRoundRect(cell, radius, radius, WidgetCanvas.stroke(onSurface, 1.5f))
                 }
                 val color = when {
                     strength != null && strength > 0.6f -> themed.getColor(R.color.widget_on_primary)
                     strength != null || date == today -> onSurface
-                    date > today -> BarbellCanvas.mix(surface, muted, 0.5f)
+                    date > today -> WidgetCanvas.mix(surface, muted, 0.5f)
                     else -> muted
                 }
-                val paint = BarbellCanvas.text(color, textSize, strength != null || date == today)
+                val paint = WidgetCanvas.text(color, textSize, strength != null || date == today)
                 drawText("${index + 1}", x, y - (paint.ascent() + paint.descent()) / 2, paint)
             }
         }

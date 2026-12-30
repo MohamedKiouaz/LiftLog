@@ -15,7 +15,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /** Draws in dp into an ImageView, once for light and once for dark so the launcher can switch by itself. */
-internal object BarbellCanvas {
+internal object WidgetCanvas {
     private const val maxPixels = 300_000f
 
     fun setImage(context: Context, views: RemoteViews, viewId: Int, widthDp: Float, heightDp: Float, draw: Canvas.(Context) -> Unit) {

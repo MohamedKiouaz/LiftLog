@@ -3,9 +3,12 @@ package expo.modules.nativelib.widgets
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
+import java.util.Locale
 
 /** The Kotlin side of `WidgetSnapshot` in `src/store/widgets/widget-snapshot.ts`. */
 class WidgetSnapshot(json: JSONObject) {
+    val locale: Locale = Locale.forLanguageTag(json.getString("locale"))
+    val labels = Labels(json.getJSONObject("labels"))
     val lastSession = json.optJSONObject("lastSession")?.let(::LastSession)
     val nextSession = json.optJSONObject("nextSession")?.let(::Workout)
     val workoutInProgress = json.optText("workoutInProgress")
@@ -13,18 +16,16 @@ class WidgetSnapshot(json: JSONObject) {
     val days = json.getJSONArray("days").map { Day(LocalDate.parse(it.getString("date")), it.getInt("workouts"), it.getDouble("volumeKg")) }
     val streak = json.getJSONObject("streak").let { streak ->
         Streak(
-            streak.getInt("weeks"),
-            streak.getBoolean("trainedThisWeek"),
             streak.getJSONArray("trainedWeekStarts").let { weeks -> List(weeks.length()) { LocalDate.parse(weeks.getString(it)) } },
             streak.getInt("firstDayOfWeek"),
         )
     }
     val muscles = json.getJSONArray("muscles").map {
-        Muscle(it.getString("key"), it.getString("label"), it.optNumber("lastTrainedMs")?.toLong(), it.getDouble("lastSets"), it.getDouble("setsLast7Days"))
+        Muscle(it.getString("key"), it.getString("label"), it.optNumber("lastTrainedMs")?.toLong())
     }
     val planWorkouts = json.getJSONArray("planWorkouts").map(::Workout)
     val throwbacks = json.getJSONArray("throwbacks").map {
-        Throwback(it.getString("exercise"), LocalDate.parse(it.getString("date")), it.getInt("daysAgo"), it.getString("before"), it.getString("now"), it.getInt("gainPercent"))
+        Throwback(it.getString("exercise"), it.getString("when"), it.getString("before"), it.getString("now"), it.getInt("gainPercent"))
     }
 }
 
@@ -32,29 +33,52 @@ class WidgetSnapshot(json: JSONObject) {
 open class Workout(json: JSONObject) {
     val name: String = json.getString("name")
     val kind = json.optText("kind")
+    val kindLabel = json.optText("kindLabel")
     val exercises = json.getJSONArray("exercises").map { Exercise(it.getString("name"), it.getString("sets"), it.getString("weight")) }
-    val muscles = json.getJSONArray("muscles").let { muscles -> List(muscles.length()) { muscles.getString(it) } }
 }
 
 class LastSession(json: JSONObject) : Workout(json) {
     val finishedAtMs = json.getLong("finishedAtMs")
-    val durationMinutes = json.optNumber("durationMinutes")?.toInt()
-    val volumeKg = json.getDouble("volumeKg")
-    val previousVolumeKg = json.optNumber("previousVolumeKg")?.toDouble()
-    val setCount = json.getInt("setCount")
+    val sets: String = json.getString("sets")
+    val duration = json.optText("duration")
+    val volumeTitle: String = json.getString("volumeTitle")
+    val volume = json.optText("volume")
+    val volumeChange = json.optText("volumeChange")
     val records = json.getJSONArray("records").map {
-        PersonalRecord(it.getString("kind"), it.getString("exercise"), it.getString("value"), it.getString("previous"))
+        PersonalRecord(it.getString("label"), it.getString("exercise"), it.getString("value"), it.getString("previous"))
     }
 }
 
-data class Exercise(val name: String, val sets: String, val weight: String)
-/** `kind` is heaviest, oneRepMax, mostReps or bestSet. */
-data class PersonalRecord(val kind: String, val exercise: String, val value: String, val previous: String)
-data class Day(val date: LocalDate, val workouts: Int, val volumeKg: Double)
-data class Muscle(val key: String, val label: String, val lastTrainedMs: Long?, val lastSets: Double, val setsLast7Days: Double)
-data class Throwback(val exercise: String, val date: LocalDate, val daysAgo: Int, val before: String, val now: String, val gainPercent: Int)
+/** Translated by the app. Some leave a `{count}` to fill in. */
+class Labels(json: JSONObject) {
+    val noWorkouts: String = json.getString("noWorkouts")
+    val next: String = json.getString("next")
+    val start: String = json.getString("start")
+    val inProgress: String = json.getString("inProgress")
+    val resume: String = json.getString("resume")
+    val topLift: String = json.getString("topLift")
+    val topLifts: String = json.getString("topLifts")
+    val sets: String = json.getString("sets")
+    val duration: String = json.getString("duration")
+    val exercises: String = json.getString("exercises")
+    val moreExercises: String = json.getString("moreExercises")
+    val weekStreak: String = json.getString("weekStreak")
+    val workout: String = json.getString("workout")
+    val workouts: String = json.getString("workouts")
+    val longestRest: String = json.getString("longestRest")
+    val days: String = json.getString("days")
+    val noThrowback: String = json.getString("noThrowback")
+}
 
-class Streak(val weeksWhenWritten: Int, val trainedThisWeekWhenWritten: Boolean, val trainedWeekStarts: List<LocalDate>, val firstDayOfWeek: Int) {
+internal fun String.withCount(count: Number) = replace("{count}", "$count")
+
+data class Exercise(val name: String, val sets: String, val weight: String)
+data class PersonalRecord(val label: String, val exercise: String, val value: String, val previous: String)
+data class Day(val date: LocalDate, val workouts: Int, val volumeKg: Double)
+data class Muscle(val key: String, val label: String, val lastTrainedMs: Long?)
+data class Throwback(val exercise: String, val whenText: String, val before: String, val now: String, val gainPercent: Int)
+
+class Streak(val trainedWeekStarts: List<LocalDate>, val firstDayOfWeek: Int) {
     fun weekStart(date: LocalDate): LocalDate = date.minusDays(((date.dayOfWeek.value - firstDayOfWeek + 7) % 7).toLong())
 
     fun trainedThisWeek(today: LocalDate = LocalDate.now()) = weekStart(today) in trainedWeekStarts

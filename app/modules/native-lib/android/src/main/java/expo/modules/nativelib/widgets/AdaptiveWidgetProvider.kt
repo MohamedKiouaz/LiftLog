@@ -9,10 +9,7 @@ import android.content.Intent
 import android.view.View
 import android.widget.RemoteViews
 import expo.modules.nativelib.R
-import java.util.Locale
 import java.util.concurrent.TimeUnit
-import kotlin.math.abs
-import kotlin.math.roundToInt
 
 private val fallbackGapMs = TimeUnit.HOURS.toMillis(48)
 
@@ -43,10 +40,10 @@ class AdaptiveWidgetProvider : SnapshotWidgetProvider() {
             context.getSystemService(AlarmManager::class.java).set(AlarmManager.RTC, state.untilMs, updateIntent(context))
         }
         val content = when (state) {
-            is AdaptiveState.Recap -> recap(context, state.session, size)
-            is AdaptiveState.Next -> workoutCard(context, "NEXT", "Start", state.workout.name, state.workout, size)
-            is AdaptiveState.InProgress -> workoutCard(context, "IN PROGRESS", "Resume", state.name, state.workout, size)
-            AdaptiveState.Empty -> emptyState(context)
+            is AdaptiveState.Recap -> recap(context, snapshot!!, state.session, size)
+            is AdaptiveState.Next -> workoutCard(context, snapshot!!, snapshot.labels.next, snapshot.labels.start, state.workout.name, state.workout, size)
+            is AdaptiveState.InProgress -> workoutCard(context, snapshot!!, snapshot.labels.inProgress, snapshot.labels.resume, state.name, state.workout, size)
+            AdaptiveState.Empty -> emptyState(context, noWorkouts(context, snapshot))
         }
         return RemoteViews(context.packageName, R.layout.widget_adaptive).apply {
             removeAllViews(R.id.widget_root)
@@ -71,24 +68,24 @@ class AdaptiveWidgetProvider : SnapshotWidgetProvider() {
         )
     }
 
-    private fun workoutCard(context: Context, eyebrow: String, action: String, name: String, workout: Workout?, size: WidgetSize): RemoteViews {
-        val type = kindLabel(workout?.kind) ?: name
+    private fun workoutCard(context: Context, snapshot: WidgetSnapshot, eyebrow: String, action: String, name: String, workout: Workout?, size: WidgetSize): RemoteViews {
+        val type = workout?.kindLabel?.uppercase(snapshot.locale) ?: name
         return RemoteViews(context.packageName, R.layout.widget_adaptive_next).apply {
             setInt(R.id.widget_adaptive_card, "setBackgroundResource", kindBackground(workout?.kind))
-            setTextViewText(R.id.widget_adaptive_eyebrow, eyebrow)
+            setTextViewText(R.id.widget_adaptive_eyebrow, eyebrow.uppercase(snapshot.locale))
             setTextViewText(R.id.widget_adaptive_type, type)
             setTextViewText(R.id.widget_adaptive_name, name)
             setVisible(R.id.widget_adaptive_eyebrow, size.heightDp >= 64)
             setVisible(R.id.widget_adaptive_name, !name.equals(type, ignoreCase = true) && size.heightDp >= 78)
             setStartButton(context, R.id.widget_adaptive_play, R.id.widget_adaptive_start, action, wide = size.widthDp >= 230)
-            setRows(context, R.id.widget_adaptive_rows, exerciseRows(workout, (size.heightDp - 86) / rowHeightDp), R.layout.widget_adaptive_row_on_kind)
+            setRows(context, R.id.widget_adaptive_rows, exerciseRows(snapshot.labels, workout, (size.heightDp - 86) / rowHeightDp), R.layout.widget_adaptive_row_on_kind)
         }
     }
 
     private class Page(val title: String, val headline: String?, val detail: String?, val rows: List<Pair<String, String>> = emptyList())
 
-    private fun recap(context: Context, session: LastSession, size: WidgetSize): RemoteViews {
-        val pages = recapPages(session, size)
+    private fun recap(context: Context, snapshot: WidgetSnapshot, session: LastSession, size: WidgetSize): RemoteViews {
+        val pages = recapPages(snapshot.labels, session, size)
         return RemoteViews(context.packageName, R.layout.widget_adaptive_recap).apply {
             removeAllViews(R.id.widget_adaptive_flipper)
             if (pages.size == 1) {
@@ -96,14 +93,14 @@ class AdaptiveWidgetProvider : SnapshotWidgetProvider() {
             }
             pages.forEachIndexed { index, page ->
                 val dots = if (pages.size > 1) pages.indices.joinToString("") { if (it == index) "●" else "○" } else ""
-                addView(R.id.widget_adaptive_flipper, pageViews(context, page, dots))
+                addView(R.id.widget_adaptive_flipper, pageViews(context, page, page.title.uppercase(snapshot.locale), dots))
             }
         }
     }
 
-    private fun pageViews(context: Context, page: Page, dots: String) =
+    private fun pageViews(context: Context, page: Page, title: String, dots: String) =
         RemoteViews(context.packageName, R.layout.widget_adaptive_page).apply {
-            setTextViewText(R.id.widget_adaptive_page_title, page.title)
+            setTextViewText(R.id.widget_adaptive_page_title, title)
             setTextViewText(R.id.widget_adaptive_page_dots, dots)
             setTextViewText(R.id.widget_adaptive_page_headline, page.headline)
             setTextViewText(R.id.widget_adaptive_page_detail, page.detail)
@@ -112,15 +109,15 @@ class AdaptiveWidgetProvider : SnapshotWidgetProvider() {
             setRows(context, R.id.widget_adaptive_page_rows, page.rows)
         }
 
-    private fun recapPages(session: LastSession, size: WidgetSize): List<Page> {
+    private fun recapPages(labels: Labels, session: LastSession, size: WidgetSize): List<Page> {
         val extraRows = ((size.heightDp - 100) / rowHeightDp).coerceIn(0, 5)
-        return recordPages(session, extraRows) + performancePages(session, size, extraRows) + volumePage(session, extraRows)
+        return recordPages(session, extraRows) + performancePages(labels, session, size, extraRows) + volumePage(labels, session, extraRows)
     }
 
     private fun recordPages(session: LastSession, extraRows: Int): List<Page> {
         val records = session.records.distinctBy { it.exercise }
         fun page(record: PersonalRecord, rows: List<PersonalRecord>) = Page(
-            title = "NEW PR · ${recordLabel(record.kind)}",
+            title = record.label,
             headline = "${record.previous} → ${record.value}",
             detail = record.exercise,
             rows = rows.map { it.exercise to "${it.previous} → ${it.value}" },
@@ -132,20 +129,13 @@ class AdaptiveWidgetProvider : SnapshotWidgetProvider() {
         }
     }
 
-    private fun recordLabel(kind: String) = when (kind) {
-        "heaviest" -> "WEIGHT"
-        "oneRepMax" -> "1RM"
-        "mostReps" -> "REPS"
-        else -> "SET"
-    }
-
-    private fun performancePages(session: LastSession, size: WidgetSize, extraRows: Int): List<Page> {
+    private fun performancePages(labels: Labels, session: LastSession, size: WidgetSize, extraRows: Int): List<Page> {
         val best = session.exercises.filter { it.sets.isNotEmpty() }.sortedByDescending(::volumeOf)
         val listed = ((size.heightDp - 38) / rowHeightDp).coerceAtMost(8)
         return when {
             best.isEmpty() -> emptyList()
-            listed < 2 || extraRows == 0 && size.widthDp < 230 -> best.take(2).map { Page("TOP LIFT", performance(it), it.name) }
-            else -> listOf(Page("TOP LIFTS", null, null, best.take(listed).map { it.name to performance(it) }))
+            listed < 2 || extraRows == 0 && size.widthDp < 230 -> best.take(2).map { Page(labels.topLift, performance(it), it.name) }
+            else -> listOf(Page(labels.topLifts, null, null, best.take(listed).map { it.name to performance(it) }))
         }
     }
 
@@ -155,29 +145,19 @@ class AdaptiveWidgetProvider : SnapshotWidgetProvider() {
         return if (values.size < 3) 0.0 else values[0] * values[1] * values[2]
     }
 
-    private fun volumePage(session: LastSession, extraRows: Int): Page {
-        val name = kindLabel(session.kind) ?: session.name.uppercase()
-        val sets = "${session.setCount} ${if (session.setCount == 1) "set" else "sets"}"
-        val duration = session.durationMinutes?.takeIf { it > 0 }?.let { "$it min" }
-        if (session.volumeKg <= 0) {
-            return Page("$name DONE", sets, duration ?: session.name)
+    private fun volumePage(labels: Labels, session: LastSession, extraRows: Int): Page {
+        if (session.volume == null) {
+            return Page(session.volumeTitle, session.sets, session.duration ?: session.name)
         }
-        val change = session.previousVolumeKg?.takeIf { it > 0 }?.let { ((session.volumeKg / it - 1) * 100).roundToInt() }
-        val detail = when {
-            change == null -> listOfNotNull(sets, duration).joinToString(" · ")
-            change == 0 -> "Same as last time"
-            else -> "${if (change > 0) "▲" else "▼"} ${abs(change)}% vs last time"
-        }
-        val rows = if (change == null) emptyList() else listOfNotNull("Sets" to "${session.setCount}", duration?.let { "Duration" to it })
-        return Page("$name VOLUME", String.format(Locale.US, "%,d kg", session.volumeKg.roundToInt()), detail, rows.take(extraRows))
+        val detail = session.volumeChange ?: listOfNotNull(session.sets, session.duration).joinToString(" · ")
+        val rows = if (session.volumeChange == null) emptyList() else listOfNotNull(labels.sets to session.sets.filter(Char::isDigit), session.duration?.let { labels.duration to it })
+        return Page(session.volumeTitle, session.volume, detail, rows.take(extraRows))
     }
 }
 
 internal const val rowHeightDp = 22
 
 internal fun WidgetSnapshot.workoutNamed(name: String): Workout? = (listOfNotNull(nextSession) + planWorkouts).find { it.name == name }
-
-internal fun kindLabel(kind: String?) = kind?.uppercase(Locale.ROOT)
 
 internal fun kindBackground(kind: String?) = when (kind) {
     "push" -> R.drawable.widget_adaptive_kind_push
@@ -191,17 +171,17 @@ internal fun kindBackground(kind: String?) = when (kind) {
 
 internal fun performance(exercise: Exercise) = listOf(exercise.sets, exercise.weight).filter { it.isNotEmpty() }.joinToString(" · ")
 
-internal fun exerciseRows(workout: Workout?, fits: Int): List<Pair<String, String>> {
+internal fun exerciseRows(labels: Labels, workout: Workout?, fits: Int): List<Pair<String, String>> {
     val rows = workout?.exercises.orEmpty().map { it.name to performance(it) }
     return when {
         fits <= 0 -> emptyList()
         rows.size <= fits -> rows
-        fits == 1 -> listOf("${rows.size} exercises" to "")
-        else -> rows.take(fits - 1) + ("+${rows.size - fits + 1} more" to "")
+        fits == 1 -> listOf(labels.exercises.withCount(rows.size) to "")
+        else -> rows.take(fits - 1) + (labels.moreExercises.withCount(rows.size - fits + 1) to "")
     }
 }
 
-internal fun emptyState(context: Context, text: String = "No workouts yet") =
+internal fun emptyState(context: Context, text: String) =
     RemoteViews(context.packageName, R.layout.widget_adaptive_empty).apply {
         setTextViewText(R.id.widget_adaptive_empty_text, text)
     }
