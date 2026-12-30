@@ -4,6 +4,7 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.records.Field
 import expo.modules.kotlin.records.Record
+import expo.modules.nativelib.widgets.SnapshotWidgetProvider
 
 class LiftLogWidgetModule : Module() {
     override fun definition() = ModuleDefinition {
@@ -11,6 +12,10 @@ class LiftLogWidgetModule : Module() {
 
         Function("updateSessionFrequency") { snapshot: SessionFrequencyWidgetSnapshot ->
             appContext.reactContext?.let { SessionFrequencyWidgetProvider.saveSnapshot(it, snapshot) }
+        }
+
+        Function("updateWidgets") { snapshotJson: String ->
+            appContext.reactContext?.let { SnapshotWidgetProvider.saveSnapshot(it, snapshotJson) }
         }
     }
 }

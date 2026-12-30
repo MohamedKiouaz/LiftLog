@@ -1,3 +1,4 @@
+import type { WidgetSnapshot } from '@/store/widgets/widget-snapshot';
 import { NativeModule, requireOptionalNativeModule } from 'expo';
 
 type SessionFrequencyWidgetSnapshot = {
@@ -8,8 +9,15 @@ type SessionFrequencyWidgetSnapshot = {
 
 declare class LiftLogWidgetModule extends NativeModule {
   updateSessionFrequency(snapshot: SessionFrequencyWidgetSnapshot): void;
+  updateWidgets(snapshotJson: string): void;
 }
 
+const getModule = () => requireOptionalNativeModule<LiftLogWidgetModule>('LiftLogWidget');
+
 export function updateSessionFrequencyWidget(snapshot: SessionFrequencyWidgetSnapshot) {
-  requireOptionalNativeModule<LiftLogWidgetModule>('LiftLogWidget')?.updateSessionFrequency(snapshot);
+  getModule()?.updateSessionFrequency(snapshot);
+}
+
+export function updateWidgets(snapshot: WidgetSnapshot) {
+  getModule()?.updateWidgets(JSON.stringify(snapshot));
 }

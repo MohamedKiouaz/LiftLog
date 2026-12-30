@@ -10,5 +10,125 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/session_frequency_widget_info" />
         </receiver>
+
+        <receiver
+            android:name=".widgets.AdaptiveWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_adaptive_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_adaptive_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.NextWorkoutWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_next_workout_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_next_workout_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.TodaysPickWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_todays_pick_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_todays_pick_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.BarbellWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_barbell_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_barbell_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.StreakWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_streak_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_streak_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.VolumeWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_volume_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_volume_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.CalendarWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_calendar_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_calendar_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.RecoveryMapWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_recovery_map_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_recovery_map_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.NextRecoveryWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_next_recovery_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_next_recovery_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.ThrowbackWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_throwback_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_throwback_info" />
+        </receiver>
     </application>
 </manifest>
