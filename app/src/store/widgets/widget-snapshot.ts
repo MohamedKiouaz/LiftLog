@@ -66,7 +66,7 @@ export interface WidgetSnapshot {
   muscles: { key: string; label: string; lastTrainedMs: number | null; lastSets: number; setsLast7Days: number }[];
   planWorkouts: WidgetWorkout[];
   /** Best weight then and now of an exercise done about a month, half a year or a year ago, longest ago first. */
-  throwbacks: { exercise: string; date: string; daysAgo: number; then: string; now: string; gainPercent: number }[];
+  throwbacks: { exercise: string; date: string; daysAgo: number; before: string; now: string; gainPercent: number }[];
 }
 
 const recentGapCount = 20;
@@ -287,7 +287,7 @@ function throwbacksOf(newestFirst: Session[], today: LocalDate): WidgetSnapshot[
                   exercise: then.blueprint.name,
                   date: session.date.toString(),
                   daysAgo,
-                  then: formatWeight(then.maxWeight),
+                  before: formatWeight(then.maxWeight),
                   now: formatWeight(now.maxWeight),
                   gainPercent: Math.round((kg(now) / kg(then) - 1) * 100),
                 },

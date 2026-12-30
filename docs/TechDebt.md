@@ -74,3 +74,13 @@ the workaround is safe.
 - **Remove when:** React Native releases the responder when its view is unmounted.
 - **Verify:** On Android, add an exercise from the search during a workout, then press Undo. The first press should
   remove the exercise.
+
+## Expo drops a link that arrives while Android recreates the activity
+
+- **Where:** `app/plugins/android-keep-new-intent.js` overrides `onNewIntent` in the generated `MainActivity`.
+- **Why:** When Android has closed the app in the background, a link recreates the activity and calls `onNewIntent` straight
+  after. `ReactActivityDelegateWrapper.onNewIntent` returns early until the app is loaded, so the app opens without following
+  the link. Keeping the new intent on the activity lets `Linking.getInitialURL` find it.
+- **Remove when:** Expo passes on the intents it receives before the app is loaded.
+- **Verify:** On Android, open the app, go to the home screen, run `adb shell am kill com.limajuice.liftlog`, and press Start on
+  the next workout widget. The workout should open.

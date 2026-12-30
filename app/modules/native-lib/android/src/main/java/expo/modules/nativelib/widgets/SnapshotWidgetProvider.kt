@@ -1,5 +1,6 @@
 package expo.modules.nativelib.widgets
 
+import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -11,8 +12,10 @@ import android.os.Bundle
 import android.util.Log
 import android.widget.RemoteViews
 import org.json.JSONObject
+import java.time.LocalDate
+import java.time.ZoneId
 
-/** A widget drawn from the snapshot the app last wrote. Android also redraws it every half hour, so it can follow the time. */
+/** A widget drawn from the snapshot the app last wrote. It is redrawn every half hour and at midnight, so it can follow the time. */
 abstract class SnapshotWidgetProvider : AppWidgetProvider() {
     /** `snapshot` is null until the app has run once. `size` is the widget's current size in dp. */
     abstract fun render(context: Context, snapshot: WidgetSnapshot?, size: WidgetSize): RemoteViews
@@ -26,10 +29,20 @@ abstract class SnapshotWidgetProvider : AppWidgetProvider() {
                 Log.e("LiftLogWidget", "Could not draw ${javaClass.simpleName}", error)
             }
         }
+        updateAtMidnight(context)
     }
 
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
         onUpdate(context, manager, intArrayOf(id))
+    }
+
+    private fun updateAtMidnight(context: Context) {
+        val intent = Intent(context, javaClass)
+            .setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
+            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, javaClass)))
+        val pending = PendingIntent.getBroadcast(context, 100, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val midnight = LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        context.getSystemService(AlarmManager::class.java).set(AlarmManager.RTC, midnight, pending)
     }
 
     companion object {

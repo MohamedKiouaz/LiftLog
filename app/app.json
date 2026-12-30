@@ -60,6 +60,7 @@
       "./plugins/android-gradle-properties.js",
       "./plugins/android-nav-bar-contrast.js",
       "./plugins/android-network-security-config.js",
+      "./plugins/android-keep-new-intent.js",
       [
         "expo-notifications",
         {

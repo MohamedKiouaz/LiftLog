@@ -34,7 +34,7 @@ class ThrowbackWidgetProvider : SnapshotWidgetProvider() {
         if (throwback != null) {
             views.setTextViewText(R.id.throwback_when, whenText(throwback.daysAgo))
             views.setTextViewText(R.id.throwback_gain, "+${throwback.gainPercent}%")
-            views.setTextViewText(R.id.throwback_values, "${throwback.then} → ${throwback.now}")
+            views.setTextViewText(R.id.throwback_values, "${throwback.before} → ${throwback.now}")
         }
         if (!isNarrow) {
             val height = (size.heightDp - 20f).coerceIn(36f, 140f)

@@ -24,7 +24,7 @@ class WidgetSnapshot(json: JSONObject) {
     }
     val planWorkouts = json.getJSONArray("planWorkouts").map(::Workout)
     val throwbacks = json.getJSONArray("throwbacks").map {
-        Throwback(it.getString("exercise"), LocalDate.parse(it.getString("date")), it.getInt("daysAgo"), it.getString("then"), it.getString("now"), it.getInt("gainPercent"))
+        Throwback(it.getString("exercise"), LocalDate.parse(it.getString("date")), it.getInt("daysAgo"), it.getString("before"), it.getString("now"), it.getInt("gainPercent"))
     }
 }
 
@@ -52,7 +52,7 @@ data class Exercise(val name: String, val sets: String, val weight: String)
 data class PersonalRecord(val kind: String, val exercise: String, val value: String, val previous: String)
 data class Day(val date: LocalDate, val workouts: Int, val volumeKg: Double)
 data class Muscle(val key: String, val label: String, val lastTrainedMs: Long?, val lastSets: Double, val setsLast7Days: Double)
-data class Throwback(val exercise: String, val date: LocalDate, val daysAgo: Int, val then: String, val now: String, val gainPercent: Int)
+data class Throwback(val exercise: String, val date: LocalDate, val daysAgo: Int, val before: String, val now: String, val gainPercent: Int)
 
 class Streak(val weeksWhenWritten: Int, val trainedThisWeekWhenWritten: Boolean, val trainedWeekStarts: List<LocalDate>, val firstDayOfWeek: Int) {
     fun weekStart(date: LocalDate): LocalDate = date.minusDays(((date.dayOfWeek.value - firstDayOfWeek + 7) % 7).toLong())
