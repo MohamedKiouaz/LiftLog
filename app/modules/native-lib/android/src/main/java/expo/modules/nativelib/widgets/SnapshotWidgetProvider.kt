@@ -52,7 +52,6 @@ abstract class SnapshotWidgetProvider : AppWidgetProvider() {
         private const val snapshotKey = "json"
 
         private val providers = listOf(
-            AdaptiveWidgetProvider::class.java,
             StreakWidgetProvider::class.java,
             CalendarWidgetProvider::class.java,
             RecoveryMapWidgetProvider::class.java,
@@ -91,9 +90,6 @@ abstract class SnapshotWidgetProvider : AppWidgetProvider() {
 
         /** Opens the app. */
         fun openApp(context: Context): PendingIntent = link(context, "liftlog://", 1)
-
-        /** Resumes the workout in progress, or starts the next one in the plan. */
-        fun startNextWorkout(context: Context): PendingIntent = link(context, "liftlog://start-next-workout", 2)
 
         fun openStats(context: Context): PendingIntent = link(context, "liftlog://stats", 3)
 

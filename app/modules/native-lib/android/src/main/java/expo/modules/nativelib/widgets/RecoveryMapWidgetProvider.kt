@@ -13,7 +13,7 @@ import java.time.temporal.ChronoUnit
 class RecoveryMapWidgetProvider : SnapshotWidgetProvider() {
     override fun render(context: Context, snapshot: WidgetSnapshot?, size: WidgetSize): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_recovery_map)
-        val isEmpty = snapshot?.lastSession == null
+        val isEmpty = snapshot?.hasWorkouts != true
         val width = size.widthDp - paddingDp * 2f
         val height = size.heightDp - paddingDp * 2f - if (isEmpty) emptyLineDp else 0f
         val neglected = if (width >= minMapDp + listDp) neglectedMuscles(snapshot) else emptyList()

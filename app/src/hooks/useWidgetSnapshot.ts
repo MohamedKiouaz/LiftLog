@@ -7,6 +7,8 @@ import { widgetSnapshotOf } from '@/store/widgets/widget-snapshot';
 import { LocalDate } from '@js-joda/core';
 import { readPerformances, readSessionsBetween } from '@liftlog/database/sessions';
 import { indexDescriptorsByName } from '@liftlog/models/exercise-descriptor-index';
+import { updateAdaptiveWidget } from '@/widgets/adaptive-widget';
+import { adaptiveWidgetPropsOf } from '@/widgets/adaptive-widget-props';
 import { useTolgee, useTranslate } from '@tolgee/react';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
@@ -32,22 +34,22 @@ export function useWidgetSnapshot() {
     }
     const handle = requestIdleCallback(() => {
       const today = LocalDate.now();
-      updateWidgets(
-        widgetSnapshotOf({
-          sessions: readSessionsBetween(db, today.minusDays(400), today),
-          performances: readPerformances(db),
-          nextSession: upcoming.unwrapOr([])[0],
-          activeSession,
-          planSessions: plan.sessions,
-          descriptors: indexDescriptorsByName(exercises),
-          allMuscles,
-          firstDayOfWeek,
-          today,
-          weightUnit,
-          locale,
-          t,
-        }),
-      );
+      const snapshot = widgetSnapshotOf({
+        sessions: readSessionsBetween(db, today.minusDays(400), today),
+        performances: readPerformances(db),
+        nextSession: upcoming.unwrapOr([])[0],
+        activeSession,
+        planSessions: plan.sessions,
+        descriptors: indexDescriptorsByName(exercises),
+        allMuscles,
+        firstDayOfWeek,
+        today,
+        weightUnit,
+        locale,
+        t,
+      });
+      updateWidgets(snapshot);
+      updateAdaptiveWidget(adaptiveWidgetPropsOf(snapshot));
     });
     return () => cancelIdleCallback(handle);
   }, [db, revision, t, upcoming, plan, activeSession, exercises, allMuscles, firstDayOfWeek, weightUnit, locale]);

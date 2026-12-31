@@ -8,7 +8,7 @@ import { DayOfWeek, LocalDate } from '@js-joda/core';
 import type { Performance } from '@liftlog/database/performance';
 import { SessionBlueprint } from '@liftlog/models/blueprint-models';
 import { DescriptorIndex } from '@liftlog/models/exercise-descriptor-index';
-import { RecordedWeightedExercise, Session } from '@liftlog/models/session-models';
+import { RecordedExercise, RecordedWeightedExercise, Session } from '@liftlog/models/session-models';
 import { WeightUnit } from '@liftlog/models/weight';
 import { useTranslate } from '@tolgee/react';
 
@@ -22,13 +22,13 @@ interface WidgetExercise {
   sets: string;
   /** Such as `80kg`, or empty without a weight. */
   weight: string;
+  volumeKg: number;
 }
 
 interface WidgetWorkout {
   name: string;
   kind: WorkoutKind | null;
   kindLabel: string | null;
-  exercises: WidgetExercise[];
 }
 
 interface WidgetRecord {
@@ -46,6 +46,7 @@ export interface WidgetSnapshot {
   labels: WidgetLabels;
   lastSession:
     | (WidgetWorkout & {
+        exercises: WidgetExercise[];
         finishedAtMs: number;
         sets: string;
         duration: string | null;
@@ -169,26 +170,10 @@ export function widgetSnapshotOf(input: {
       .muscles.filter((x) => x.sets > 0)
       .map((x) => ({ key: toKeySegment(x.muscle), muscle: x.muscle, sets: x.sets }));
 
-  const workoutOf = (session: Session): WidgetWorkout => {
-    const muscles = musclesOf(plannedExerciseSets([session.blueprint]));
-    return {
-      name: session.blueprint.name,
-      ...kindOf(session.blueprint.name, muscles),
-      exercises: session.recordedExercises.map((exercise) => {
-        if (!(exercise instanceof RecordedWeightedExercise)) {
-          return { name: exercise.blueprint.name, sets: '', weight: '' };
-        }
-        const done = exercise.potentialSets.flatMap((x) => (x.set ? [x.set.repsCompleted] : []));
-        const targets = exercise.potentialSets.map((x) => x.target.max);
-        const reps = done.length ? done : targets;
-        return {
-          name: exercise.blueprint.name,
-          sets: `${reps.length} × ${Math.max(0, ...reps)}`,
-          weight: exercise.maxWeight.value.isGreaterThan(0) ? formatWeight(exercise.maxWeight) : '',
-        };
-      }),
-    };
-  };
+  const workoutOf = (blueprint: SessionBlueprint): WidgetWorkout => ({
+    name: blueprint.name,
+    ...kindOf(blueprint.name, musclesOf(plannedExerciseSets([blueprint]))),
+  });
 
   const days = new Map<string, { date: string; workouts: number; volumeKg: number }>();
   for (const { session } of [...finished].reverse()) {
@@ -220,17 +205,16 @@ export function widgetSnapshotOf(input: {
   const previous = last && finished.slice(1).find((x) => x.session.blueprint.name === last.session.blueprint.name);
 
   const lastVolumeKg = last ? kgOf(last.session) : 0;
-  const lastKind = last && workoutOf(last.session).kindLabel;
+  const lastWorkout = last && workoutOf(last.session.blueprint);
   const lastMinutes = last?.session.duration?.toMinutes() ?? 0;
 
   return {
     locale: input.locale,
     labels: widgetLabelsOf(t),
-    lastSession: last
+    lastSession: lastWorkout
       ? {
-          ...workoutOf(
-            last.session.with({ recordedExercises: last.session.recordedExercises.filter((x) => x.isStarted) }),
-          ),
+          ...lastWorkout,
+          exercises: last.session.recordedExercises.flatMap(widgetExerciseOf),
           finishedAtMs: last.end,
           sets: t(last.session.completedSetCount === 1 ? 'widget.adaptive.sets.one' : 'widget.adaptive.sets.other', {
             count: last.session.completedSetCount,
@@ -238,7 +222,7 @@ export function widgetSnapshotOf(input: {
           duration: lastMinutes > 0 ? t('widget.adaptive.minutes.label', { count: lastMinutes }) : null,
           volumeKg: lastVolumeKg,
           volumeTitle: t(lastVolumeKg > 0 ? 'widget.adaptive.volume.label' : 'widget.adaptive.done.label', {
-            workout: lastKind ?? last.session.blueprint.name,
+            workout: lastWorkout.kindLabel ?? last.session.blueprint.name,
           }),
           volume: lastVolumeKg > 0 ? formatWeight(last.session.totalWeightLifted.convertTo(input.weightUnit), 0) : null,
           volumeChange: volumeChangeOf(lastVolumeKg, previous ? kgOf(previous.session) : 0, t),
@@ -247,7 +231,7 @@ export function widgetSnapshotOf(input: {
           ),
         }
       : null,
-    nextSession: input.nextSession ? workoutOf(input.nextSession) : null,
+    nextSession: input.nextSession ? workoutOf(input.nextSession.blueprint) : null,
     workoutInProgress: input.activeSession?.blueprint.name ?? null,
     medianGapMs: medianGapMs(finished.map((x) => x.end)),
     days: [...days.values()],
@@ -256,20 +240,32 @@ export function widgetSnapshotOf(input: {
       firstDayOfWeek: firstDayOfWeek.value(),
     },
     muscles: [...muscles.values()],
-    planWorkouts: input.planSessions.map((blueprint) => {
-      const planned = musclesOf(plannedExerciseSets([blueprint]));
-      return {
-        name: blueprint.name,
-        ...kindOf(blueprint.name, planned),
-        exercises: plannedExerciseSets([blueprint]).map((x) => ({ name: x.name, sets: `${x.sets}`, weight: '' })),
-      };
-    }),
+    planWorkouts: input.planSessions.map(workoutOf),
     throwbacks: throwbacksOf(
       finished.map((x) => x.session),
       today,
       t,
     ),
   };
+}
+
+function widgetExerciseOf(exercise: RecordedExercise): WidgetExercise[] {
+  if (!(exercise instanceof RecordedWeightedExercise)) {
+    return [];
+  }
+  const reps = exercise.potentialSets.flatMap((x) => (x.set ? [x.set.repsCompleted] : []));
+  if (!reps.length) {
+    return [];
+  }
+  const mostReps = Math.max(...reps);
+  return [
+    {
+      name: exercise.blueprint.name,
+      sets: `${reps.length} × ${mostReps}`,
+      weight: exercise.maxWeight.value.isGreaterThan(0) ? formatWeight(exercise.maxWeight) : '',
+      volumeKg: reps.length * mostReps * exercise.maxWeight.convertTo('kilograms').value.toNumber(),
+    },
+  ];
 }
 
 function volumeChangeOf(volumeKg: number, previousVolumeKg: number, t: TranslateFn): string | null {

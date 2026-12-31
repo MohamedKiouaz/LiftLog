@@ -7,8 +7,6 @@
   <color name="widget_on_primary">#FFFFFF</color>
   <color name="widget_accent">#B3261E</color>
 
-  <string name="widget_adaptive_name">Adaptive</string>
-  <string name="widget_adaptive_description">Last workout, then the next one</string>
   <string name="widget_streak_name">Streak</string>
   <string name="widget_streak_description">Weeks in a row</string>
   <string name="widget_calendar_name">Calendar</string>

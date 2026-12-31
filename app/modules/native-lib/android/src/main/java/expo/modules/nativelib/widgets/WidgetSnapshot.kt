@@ -9,10 +9,7 @@ import java.util.Locale
 class WidgetSnapshot(json: JSONObject) {
     val locale: Locale = Locale.forLanguageTag(json.getString("locale"))
     val labels = Labels(json.getJSONObject("labels"))
-    val lastSession = json.optJSONObject("lastSession")?.let(::LastSession)
-    val nextSession = json.optJSONObject("nextSession")?.let(::Workout)
-    val workoutInProgress = json.optText("workoutInProgress")
-    val medianGapMs = json.optNumber("medianGapMs")?.toLong()
+    val hasWorkouts = !json.isNull("lastSession")
     val days = json.getJSONArray("days").map { Day(LocalDate.parse(it.getString("date")), it.getInt("workouts"), it.getDouble("volumeKg")) }
     val streak = json.getJSONObject("streak").let { streak ->
         Streak(
@@ -23,45 +20,14 @@ class WidgetSnapshot(json: JSONObject) {
     val muscles = json.getJSONArray("muscles").map {
         Muscle(it.getString("key"), it.getString("label"), it.optNumber("lastTrainedMs")?.toLong())
     }
-    val planWorkouts = json.getJSONArray("planWorkouts").map(::Workout)
     val throwbacks = json.getJSONArray("throwbacks").map {
         Throwback(it.getString("exercise"), it.getString("when"), it.getString("before"), it.getString("now"), it.getInt("gainPercent"))
-    }
-}
-
-/** `kind` is push, pull, legs, upper, lower, full or null. */
-open class Workout(json: JSONObject) {
-    val name: String = json.getString("name")
-    val kind = json.optText("kind")
-    val kindLabel = json.optText("kindLabel")
-    val exercises = json.getJSONArray("exercises").map { Exercise(it.getString("name"), it.getString("sets"), it.getString("weight")) }
-}
-
-class LastSession(json: JSONObject) : Workout(json) {
-    val finishedAtMs = json.getLong("finishedAtMs")
-    val sets: String = json.getString("sets")
-    val duration = json.optText("duration")
-    val volumeTitle: String = json.getString("volumeTitle")
-    val volume = json.optText("volume")
-    val volumeChange = json.optText("volumeChange")
-    val records = json.getJSONArray("records").map {
-        PersonalRecord(it.getString("label"), it.getString("exercise"), it.getString("value"), it.getString("previous"))
     }
 }
 
 /** Translated by the app. Some leave a `{count}` to fill in. */
 class Labels(json: JSONObject) {
     val noWorkouts: String = json.getString("noWorkouts")
-    val next: String = json.getString("next")
-    val start: String = json.getString("start")
-    val inProgress: String = json.getString("inProgress")
-    val resume: String = json.getString("resume")
-    val topLift: String = json.getString("topLift")
-    val topLifts: String = json.getString("topLifts")
-    val sets: String = json.getString("sets")
-    val duration: String = json.getString("duration")
-    val exercises: String = json.getString("exercises")
-    val moreExercises: String = json.getString("moreExercises")
     val weekStreak: String = json.getString("weekStreak")
     val workout: String = json.getString("workout")
     val workouts: String = json.getString("workouts")
@@ -72,8 +38,6 @@ class Labels(json: JSONObject) {
 
 internal fun String.withCount(count: Number) = replace("{count}", "$count")
 
-data class Exercise(val name: String, val sets: String, val weight: String)
-data class PersonalRecord(val label: String, val exercise: String, val value: String, val previous: String)
 data class Day(val date: LocalDate, val workouts: Int, val volumeKg: Double)
 data class Muscle(val key: String, val label: String, val lastTrainedMs: Long?)
 data class Throwback(val exercise: String, val whenText: String, val before: String, val now: String, val gainPercent: Int)
@@ -97,6 +61,5 @@ class Streak(val trainedWeekStarts: List<LocalDate>, val firstDayOfWeek: Int) {
     }
 }
 
-private fun JSONObject.optText(key: String) = if (isNull(key)) null else getString(key)
 private fun JSONObject.optNumber(key: String) = if (isNull(key)) null else get(key) as? Number
 private fun <T> JSONArray.map(transform: (JSONObject) -> T) = List(length()) { transform(getJSONObject(it)) }

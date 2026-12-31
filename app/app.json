@@ -61,6 +61,7 @@
       "./plugins/android-nav-bar-contrast.js",
       "./plugins/android-network-security-config.js",
       "./plugins/android-keep-new-intent.js",
+      "./plugins/android-widgets.js",
       [
         "expo-notifications",
         {

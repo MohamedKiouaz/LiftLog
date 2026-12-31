@@ -10,6 +10,7 @@ type SessionFrequencyWidgetSnapshot = {
 declare class LiftLogWidgetModule extends NativeModule {
   updateSessionFrequency(snapshot: SessionFrequencyWidgetSnapshot): void;
   updateWidgets(snapshotJson: string): void;
+  refreshWidgetAt(provider: string, timeMs: number | null): void;
 }
 
 const getModule = () => requireOptionalNativeModule<LiftLogWidgetModule>('LiftLogWidget');
@@ -20,4 +21,9 @@ export function updateSessionFrequencyWidget(snapshot: SessionFrequencyWidgetSna
 
 export function updateWidgets(snapshot: WidgetSnapshot) {
   getModule()?.updateWidgets(JSON.stringify(snapshot));
+}
+
+/** Redraws a widget once at a time to come. Null or a past time cancels it. */
+export function refreshWidgetAt(provider: string, timeMs: number | null) {
+  getModule()?.refreshWidgetAt(provider, timeMs);
 }

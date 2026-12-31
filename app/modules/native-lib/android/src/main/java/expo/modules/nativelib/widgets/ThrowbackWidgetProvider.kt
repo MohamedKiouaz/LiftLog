@@ -30,7 +30,7 @@ class ThrowbackWidgetProvider : SnapshotWidgetProvider() {
         views.setTextViewTextSize(R.id.throwback_values, TypedValue.COMPLEX_UNIT_SP, if (isTall) 16f else 13f)
         views.setTextViewText(
             R.id.throwback_exercise,
-            throwback?.exercise ?: if (snapshot?.lastSession == null) noWorkouts(context, snapshot) else snapshot.labels.noThrowback,
+            throwback?.exercise ?: if (snapshot?.hasWorkouts != true) noWorkouts(context, snapshot) else snapshot.labels.noThrowback,
         )
         if (throwback != null) {
             views.setTextViewText(R.id.throwback_when, throwback.whenText)

@@ -29,7 +29,7 @@
     "@babel/plugin-proposal-export-namespace-from": "^7.18.9",
     "@expo/material-symbols": "^0.1.1",
     "@expo/metro-runtime": "~58.0.16",
-    "@expo/ui": "~58.0.26",
+    "@expo/ui": "~58.2.1",
     "@js-joda/core": "^6.1.0",
     "@kingstinct/react-native-healthkit": "^16.2.0",
     "@legendapp/list": "^3.7.0",
@@ -71,6 +71,7 @@
     "expo-sqlite": "~58.0.15",
     "expo-status-bar": "~58.0.4",
     "expo-symbols": "~58.0.4",
+    "expo-widgets": "~58.0.35",
     "linq": "^4.0.3",
     "protobufjs": "^8.8.1",
     "qrcode": "^1.5.4",
@@ -134,6 +135,11 @@
       "android": {
         "exclude": [
           "expo-notifications"
+        ]
+      },
+      "ios": {
+        "exclude": [
+          "expo-widgets"
         ]
       }
     },

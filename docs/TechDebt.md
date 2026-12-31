@@ -84,3 +84,19 @@ the workaround is safe.
 - **Remove when:** Expo passes on the intents it receives before the app is loaded.
 - **Verify:** On Android, open the app, go to the home screen, run `adb shell am kill com.limajuice.liftlog`, and press Start on
   the next workout widget. The workout should open.
+
+## Our own config plugin runs expo-widgets on Android only
+
+- **Where:** `app/plugins/android-widgets.js` calls the Android half of the expo-widgets config plugin and sets
+  `updatePeriodMillis` to half an hour. `refreshWidgetAt` in `app/modules/native-lib` also sets an alarm for the moment the
+  adaptive widget moves on, because Android sometimes drops the periodic refresh when the app is updated.
+  `expo.autolinking.ios.exclude` in `app/package.json` leaves the iOS pod out.
+- **Why:** The plugin always adds a widget extension and an app group to the iOS app, even without any iOS widget. On Android
+  it has no scheduled updates and writes `updatePeriodMillis="0"`, so the adaptive widget would never move on to the next
+  workout, or follow dark mode, until the app opens
+  ([expo/expo#51633](https://github.com/expo/expo/issues/51633),
+  [expo/expo#55833](https://github.com/expo/expo/issues/55833)).
+- **Remove when:** expo-widgets has a setting for the refresh period or supports `updateTimeline` on Android, and the app has
+  iOS widgets or the plugin can skip iOS.
+- **Verify:** On Android, add the Adaptive widget, close the app and switch the system to dark mode. The widget should turn dark
+  within an hour. Do not force stop the app first, because that can cancel the refresh.
